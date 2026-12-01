@@ -84,7 +84,7 @@ export const readJson = async <T>(request: Request, maxBytes = 2_000_000): Promi
 // ---------------------------------------------------------------------------
 // Rate limiting (best effort). Each serverless instance keeps its own window,
 // which is enough to stop a single client from burning the demo's API quota.
-// For stronger guarantees, add a Vercel Firewall rate-limit rule as well.
+// For a public deployment, add a rate limit at the proxy / hosting level as well.
 // ---------------------------------------------------------------------------
 
 const hits = new Map<string, number[]>();

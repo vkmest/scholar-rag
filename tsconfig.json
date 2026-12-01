@@ -17,5 +17,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "api", "server", "scripts", "tests", "vite.config.ts", "vitest.config.ts", "dev-api.ts"]
+  "include": ["src", "api", "server", "scripts", "tests", "vite.config.ts", "vitest.config.ts", "local-api.ts"]
 }

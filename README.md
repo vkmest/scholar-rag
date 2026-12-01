@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vkmest/scholar-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/vkmest/scholar-rag/actions/workflows/ci.yml)
 
-**Runs locally** (no hosted demo yet, see [Getting started](#getting-started)) · **Stack:** React 19 · TypeScript · Vite · transformers.js (on-device embeddings) · Vercel Functions · DeepSeek / Gemini
+**Runs locally** (see [Getting started](#getting-started)) · **Stack:** React 19 · TypeScript · Vite · transformers.js (on-device embeddings) · Node.js API · DeepSeek / Gemini
 
 Upload lecture notes, papers or textbooks and ask questions about them. Every answer is grounded in your documents and cites the exact page it came from. Click a citation to see the passage and the original PDF page.
 
@@ -36,7 +36,7 @@ flowchart TB
     store --> hybrid
     hybrid --> ui["Streamed answer with clickable citations"]
   end
-  subgraph server["Vercel Functions (API keys stay here)"]
+  subgraph server["Local API server: Node.js (API keys stay here)"]
     rewrite["/api/rewrite: query rewriting"]
     answer["/api/answer: DeepSeek or Gemini"]
   end
@@ -96,18 +96,19 @@ npm run check:api               # verifies keys, models and the embedding model
 npm run dev                     # http://localhost:5173
 ```
 
-Open http://localhost:5173 and keep the terminal open while you use the app (`Ctrl + C` stops it). The dev server also serves the `/api/*` functions, so the Vercel CLI is not needed locally.
+Open http://localhost:5173 and keep the terminal open while you use the app (`Ctrl + C` stops it). The same server runs the API (`/api/*`) that talks to the LLM, so nothing else needs to run.
 
-`npm run build` followed by `npm run preview` (http://localhost:4173) serves the production build with cross-origin isolation, which makes indexing about 2.5x faster. Answering questions needs the API, which runs only in `npm run dev` or on Vercel.
+**Faster mode:** `npm start` builds the optimized version and serves it at http://localhost:4173, with the API included. Indexing is about 2.5x faster there, because the embedding model can use several CPU cores. Use `npm run dev` while changing code (it reloads on save), and `npm start` for using the app or demoing it.
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | App + API on http://localhost:5173 |
+| `npm run dev` | App + API on http://localhost:5173, reloads on code changes |
+| `npm start` | Optimized build + API on http://localhost:4173, about 2.5x faster indexing |
 | `npm test` | Unit tests (chunking, BM25, RRF, citations, math rendering, rate pacing, PDF extraction) |
 | `npm run typecheck` | TypeScript, strict mode |
 | `npm run check:api` | Live check of embeddings, rewriting and streaming with your keys |
 | `npm run eval` | Benchmark evaluation. Options: `--no-answers`, `--no-rewrite`, `--embedder <model or gemini>`, `--weights 0.5`, `--k 3` |
-| `npm run build` | Production build |
+| `npm run build` | Optimized build into `dist/` (used by `npm start`) |
 
 ### Configuration
 
@@ -121,7 +122,7 @@ Open http://localhost:5173 and keep the terminal open while you use the app (`Ct
 | `DEEPSEEK_MODEL` | `deepseek-flash` | `npm run check:api` lists the models your key can use |
 | `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` | |
 | `GEMINI_EMBED_MODEL` / `GEMINI_EMBED_DIMS` / `GEMINI_EMBED_RPM` | `gemini-embedding-2` / `768` / `100` | Gemini embedding backend; the app paces itself to the per-minute quota |
-| `RATE_LIMIT_PER_MINUTE` | `40` | Per-IP limit for the public demo |
+| `RATE_LIMIT_PER_MINUTE` | `40` | Per-IP request limit of the API |
 
 ## Using the app
 
@@ -132,7 +133,7 @@ Open http://localhost:5173 and keep the terminal open while you use the app (`Ct
 
 **How long indexing takes** (measured on a laptop, 126-page lecture PDF, 297 chunks):
 
-| | `npm run dev` | Production build / Vercel |
+| | `npm run dev` | `npm start` |
 |---|---|---|
 | First visit only: model download (34 MB, then cached) | ~5–10 s | ~5–10 s |
 | Reading the pages | ~7 s | ~7 s |
@@ -162,24 +163,16 @@ The assistant answers only from your documents. When they don't contain the answ
 
 | Problem | Fix |
 |---|---|
-| "The API is not reachable" | The `npm run dev` terminal was closed. Start it again. |
-| "The server is missing an API key" | Put `DEEPSEEK_API_KEY` (or `GEMINI_API_KEY`) into `.env.local` and restart `npm run dev`. `npm run check:api` shows what's wrong. |
-| "Port 5173 is in use" | Vite picks the next free port; open the address it prints. |
+| "The API is not reachable" | The terminal running `npm run dev` / `npm start` was closed. Start it again. |
+| "The server is missing an API key" | Put `DEEPSEEK_API_KEY` (or `GEMINI_API_KEY`) into `.env.local` and restart the server. `npm run check:api` shows what's wrong. |
+| "Port 5173 is in use" | Vite picks the next free port (or 4174 for `npm start`); open the address it prints. |
 | "No selectable text found" | The PDF is a scan (images only). Run OCR on it first. |
 | A document is stuck or shows an error | Click the retry icon next to it, or remove it and upload it again. |
-
-## Deploying to Vercel (optional)
-
-1. Push the repo to GitHub and import it at [vercel.com/new](https://vercel.com/new). The framework (Vite) is detected automatically.
-2. Add `DEEPSEEK_API_KEY` (or `GEMINI_API_KEY`) under **Settings → Environment Variables**.
-3. Deploy. Files in `api/` become serverless functions, and `vercel.json` sets the cross-origin isolation headers for fast multi-threaded embeddings. No database is needed, because user data lives in each visitor's browser.
-
-For a public demo, keep the DeepSeek balance small and consider adding a Vercel Firewall rate-limit rule for `/api/*`.
 
 ## Project structure
 
 ```
-api/            Vercel Functions: thin entry points (embed, rewrite, answer, health)
+api/            API route handlers (embed, rewrite, answer, health), standard Request/Response
 server/         Server-only code: config, Gemini + DeepSeek clients, prompts, validation, rate limiting
 src/rag/        Pure, tested RAG logic: chunker, BM25, retrieval + RRF, citations, math normalization, local model specs
 src/workers/    Web Worker that runs the embedding model (transformers.js)
@@ -187,6 +180,7 @@ src/services/   Browser services: embedders, API client with rate pacing, pdf.js
 src/hooks/      React state: document library, chat, theme
 src/components/ React UI: sidebar, chat, message rendering, source panel with page preview
 scripts/        Evaluation CLI, API smoke test, sample PDF generator
+local-api.ts    Vite plugin that serves api/ next to the frontend (dev and npm start)
 evaluation/     Benchmarks (questions, reference answers, answer pages) and results
 tests/          Vitest unit tests
 ```

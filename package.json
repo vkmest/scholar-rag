@@ -2,7 +2,7 @@
   "name": "scholar-rag",
   "version": "2.1.0",
   "private": true,
-  "description": "Chat with your academic PDFs: hybrid-search RAG with page-level citations (React + Gemini / DeepSeek, deployable on Vercel).",
+  "description": "Chat with your academic PDFs: hybrid-search RAG (vectors + BM25 + RRF) with page-level citations and on-device embeddings.",
   "author": "Vittorio Vicević",
   "license": "MIT",
   "type": "module",
@@ -11,6 +11,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "start": "vite build && vite preview",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

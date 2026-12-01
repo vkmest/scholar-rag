@@ -1,7 +1,7 @@
 /**
  * Request handlers behind /api/*. They use the standard Web Request/Response
- * API, so the same code runs as Vercel Functions in production and inside
- * the Vite dev server locally (see dev-api.ts).
+ * API and are served by the Vite server in both `npm run dev` and `npm start`
+ * (see local-api.ts). The eval CLI calls the core functions directly.
  */
 import type {
   AnswerRequest,

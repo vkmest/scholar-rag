@@ -1,6 +1,6 @@
 /**
  * Server-side configuration. Everything here is read from environment variables
- * (Vercel project settings in production, `.env.local` in development) and is
+ * (`.env.local`, loaded by the Vite server) and is
  * never sent to the browser.
  */
 

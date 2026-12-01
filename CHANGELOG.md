@@ -23,7 +23,7 @@
 
 Complete rewrite of the original prototype.
 
-- API keys moved server-side (Vercel Functions); the browser never sees them.
+- API keys moved server-side (API route handlers); the browser never sees them.
 - Hybrid retrieval: vector search + BM25 fused with Reciprocal Rank Fusion.
 - Conversational query rewriting and multi-query search.
 - Sentence-aware chunking with overlap and page metadata.
