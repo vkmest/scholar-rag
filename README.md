@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vkmest/scholar-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/vkmest/scholar-rag/actions/workflows/ci.yml)
 
-**Live demo:** _coming soon_ · **Stack:** React 19 · TypeScript · Vite · transformers.js (on-device embeddings) · Vercel Functions · DeepSeek / Gemini
+**Runs locally** (no hosted demo yet, see [Getting started](#getting-started)) · **Stack:** React 19 · TypeScript · Vite · transformers.js (on-device embeddings) · Vercel Functions · DeepSeek / Gemini
 
 Upload lecture notes, papers or textbooks and ask questions about them. Every answer is grounded in your documents and cites the exact page it came from. Click a citation to see the passage and the original PDF page.
 
@@ -96,7 +96,9 @@ npm run check:api               # verifies keys, models and the embedding model
 npm run dev                     # http://localhost:5173
 ```
 
-The dev server also serves the `/api/*` functions, so the Vercel CLI is not needed locally. In dev, the embedding model runs single-threaded. `npm run build && npm run preview` serves the production build with cross-origin isolation (multi-threaded, about 2.5x faster), the same as on Vercel.
+Open http://localhost:5173 and keep the terminal open while you use the app (`Ctrl + C` stops it). The dev server also serves the `/api/*` functions, so the Vercel CLI is not needed locally.
+
+`npm run build` followed by `npm run preview` (http://localhost:4173) serves the production build with cross-origin isolation, which makes indexing about 2.5x faster. Answering questions needs the API, which runs only in `npm run dev` or on Vercel.
 
 | Command | What it does |
 |---|---|
@@ -121,7 +123,52 @@ The dev server also serves the `/api/*` functions, so the Vercel CLI is not need
 | `GEMINI_EMBED_MODEL` / `GEMINI_EMBED_DIMS` / `GEMINI_EMBED_RPM` | `gemini-embedding-2` / `768` / `100` | Gemini embedding backend; the app paces itself to the per-minute quota |
 | `RATE_LIMIT_PER_MINUTE` | `40` | Per-IP limit for the public demo |
 
-## Deploying to Vercel
+## Using the app
+
+1. Click **Try a sample document**, or drop your own PDFs anywhere on the page.
+2. Wait for indexing to finish. The progress bar shows "Embedding X of Y chunks" and the time left.
+3. Ask a question. Click a citation like `[1]` to see the passage, with your words highlighted, and the original PDF page.
+4. Use the switch next to each document to choose which PDFs are searched.
+
+**How long indexing takes** (measured on a laptop, 126-page lecture PDF, 297 chunks):
+
+| | `npm run dev` | Production build / Vercel |
+|---|---|---|
+| First visit only: model download (34 MB, then cached) | ~5–10 s | ~5–10 s |
+| Reading the pages | ~7 s | ~7 s |
+| Embedding | ~100 s (single-threaded) | ~40 s (multi-threaded) |
+
+Indexing happens once per document. Afterwards the library loads instantly and an answer takes about 3–4 s.
+
+**Where your data lives:** uploaded PDFs, their index and the chat history are stored in your browser (IndexedDB), not on a server and not in this repository. They survive reloads, and another browser starts with an empty library. If the embedding model or the chunking pipeline changes, stored documents are re-indexed automatically from the saved PDF. **Reset** at the bottom of the sidebar deletes everything.
+
+### Example questions
+
+For the bundled sample document (`rag-lecture-notes.pdf`). Each of these was checked against the real pipeline.
+
+| Question | What happens |
+|---|---|
+| Why do chunks overlap, and by how much? | Answered, cites page 2 |
+| How does Reciprocal Rank Fusion combine rankings? | Answered, cites page 4 |
+| What is the difference between precision@k and MRR? | Answered, cites page 6 |
+| Why do follow-up questions need rewriting? | Answered, cites page 5 |
+| Which vector database is the fastest? | Says the notes don't compare databases, then summarizes what they do say about search speed |
+| How does backpropagation train a neural network? | Says the topic isn't covered and lists what the notes do contain |
+| Who invented the transformer architecture? | Says it isn't covered (the notes only mention who popularised RAG) |
+
+The assistant answers only from your documents. When they don't contain the answer, it says so instead of guessing. That's the main defense against hallucination.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "The API is not reachable" | The `npm run dev` terminal was closed. Start it again. |
+| "The server is missing an API key" | Put `DEEPSEEK_API_KEY` (or `GEMINI_API_KEY`) into `.env.local` and restart `npm run dev`. `npm run check:api` shows what's wrong. |
+| "Port 5173 is in use" | Vite picks the next free port; open the address it prints. |
+| "No selectable text found" | The PDF is a scan (images only). Run OCR on it first. |
+| A document is stuck or shows an error | Click the retry icon next to it, or remove it and upload it again. |
+
+## Deploying to Vercel (optional)
 
 1. Push the repo to GitHub and import it at [vercel.com/new](https://vercel.com/new). The framework (Vite) is detected automatically.
 2. Add `DEEPSEEK_API_KEY` (or `GEMINI_API_KEY`) under **Settings → Environment Variables**.
