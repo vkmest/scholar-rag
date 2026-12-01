@@ -1,0 +1,103 @@
+import OpenAI from "openai";
+import type { HistoryTurn } from "../src/types.js";
+import { config } from "./config.js";
+import { gemini } from "./gemini.js";
+import { HttpError } from "./http.js";
+
+/**
+ * Provider-agnostic chat interface. Answers can come from Gemini (free tier)
+ * or DeepSeek (OpenAI-compatible API); the rest of the app does not care.
+ */
+export interface ChatRequest {
+  system: string;
+  history?: HistoryTurn[];
+  user: string;
+  temperature?: number;
+  maxTokens?: number;
+}
+
+let deepseekClient: OpenAI | null = null;
+
+const deepseek = () => {
+  const apiKey = config.deepseekApiKey;
+  if (!apiKey) throw new HttpError(500, "DEEPSEEK_API_KEY is not configured on the server.");
+  deepseekClient ??= new OpenAI({ apiKey, baseURL: config.deepseekBaseUrl });
+  return deepseekClient;
+};
+
+const toGeminiContents = (req: ChatRequest) => [
+  ...(req.history ?? []).map((t) => ({
+    role: t.role === "assistant" ? "model" : "user",
+    parts: [{ text: t.content }],
+  })),
+  { role: "user", parts: [{ text: req.user }] },
+];
+
+const toOpenAiMessages = (req: ChatRequest): OpenAI.Chat.ChatCompletionMessageParam[] => [
+  { role: "system", content: req.system },
+  ...(req.history ?? []).map((t) => ({ role: t.role, content: t.content }) as const),
+  { role: "user", content: req.user },
+];
+
+/** Streams the model's answer as plain text deltas. */
+export async function* streamChat(req: ChatRequest): AsyncGenerator<string> {
+  if (config.chatProvider === "deepseek") {
+    const stream = await deepseek().chat.completions.create({
+      model: config.deepseekModel,
+      messages: toOpenAiMessages(req),
+      temperature: req.temperature ?? 0.2,
+      max_tokens: req.maxTokens ?? 1500,
+      stream: true,
+    });
+    for await (const chunk of stream) {
+      const delta = chunk.choices[0]?.delta?.content;
+      if (delta) yield delta;
+    }
+    return;
+  }
+
+  const stream = await gemini().models.generateContentStream({
+    model: config.geminiChatModel,
+    contents: toGeminiContents(req),
+    config: {
+      systemInstruction: req.system,
+      temperature: req.temperature ?? 0.2,
+      maxOutputTokens: req.maxTokens ?? 1500,
+    },
+  });
+  for await (const chunk of stream) {
+    const text = chunk.text;
+    if (text) yield text;
+  }
+}
+
+/** Asks the model for a JSON object and parses it. */
+export const completeJson = async <T>(req: ChatRequest): Promise<T> => {
+  let raw: string;
+
+  if (config.chatProvider === "deepseek") {
+    const res = await deepseek().chat.completions.create({
+      model: config.deepseekModel,
+      messages: toOpenAiMessages(req),
+      temperature: req.temperature ?? 0,
+      max_tokens: req.maxTokens ?? 400,
+      response_format: { type: "json_object" },
+    });
+    raw = res.choices[0]?.message?.content ?? "";
+  } else {
+    const res = await gemini().models.generateContent({
+      model: config.geminiChatModel,
+      contents: toGeminiContents(req),
+      config: {
+        systemInstruction: req.system,
+        temperature: req.temperature ?? 0,
+        maxOutputTokens: req.maxTokens ?? 400,
+        responseMimeType: "application/json",
+      },
+    });
+    raw = res.text ?? "";
+  }
+
+  const cleaned = raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+  return JSON.parse(cleaned) as T;
+};

@@ -1,0 +1,53 @@
+{
+  "name": "scholar-rag",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Chat with your academic PDFs: hybrid-search RAG with page-level citations (React + Gemini / DeepSeek, deployable on Vercel).",
+  "author": "Vittorio Vicević",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:api": "tsx --env-file-if-exists=.env.local scripts/check-api.ts",
+    "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts",
+    "sample:pdf": "python scripts/make_sample_pdf.py"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "idb": "^8.0.0",
+    "katex": "^0.19.1",
+    "openai": "^7.66.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.16",
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "^4.1.18",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "katex": "$katex",
+    "postcss-selector-parser": "^6.1.5"
+  }
+}

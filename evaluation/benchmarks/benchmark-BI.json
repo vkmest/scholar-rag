@@ -1,0 +1,92 @@
+[
+  {
+    "id": "BI_Q1",
+    "question": "What is the main goal of Business Intelligence?",
+    "answer": "The main goal of Business Intelligence is to support better, fact-based decision making.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "1" }]
+  },
+  {
+    "id": "BI_Q2",
+    "question": "Why do organizations need Business Intelligence?",
+    "answer": "Organizations need Business Intelligence because they have multiple operational systems and require a single version of the truth.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "1" }]
+  },
+  {
+    "id": "BI_Q3",
+    "question": "What is a data warehouse?",
+    "answer": "A data warehouse is a central database optimized for analysis that integrates data from multiple sources.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "BI_Q4",
+    "question": "What is the difference between a data lake and a data warehouse?",
+    "answer": "A data lake stores raw data in its original form, while a data warehouse stores transformed and structured data.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "2" }]
+  },
+  {
+    "id": "BI_Q5",
+    "question": "What does OLTP stand for?",
+    "answer": "OLTP stands for Online Transaction Processing.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "BI_Q6",
+    "question": "What is the main purpose of OLTP systems?",
+    "answer": "OLTP systems are designed to handle many short and small transactions efficiently.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "BI_Q7",
+    "question": "What does OLAP stand for?",
+    "answer": "OLAP stands for Online Analytical Processing.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "BI_Q8",
+    "question": "What is the goal of OLAP systems?",
+    "answer": "The goal of OLAP systems is to analyze large amounts of data and support strategic decision making.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "BI_Q9",
+    "question": "What are the main characteristics of a data warehouse?",
+    "answer": "A data warehouse is analysis-oriented, integrated, historical, and does not allow user updates.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "BI_Q10",
+    "question": "What is the purpose of ETL in data warehousing?",
+    "answer": "ETL is used to extract data from sources, transform it, and load it into the data warehouse.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "5" }]
+  },
+  {
+    "id": "BI_Q11",
+    "question": "What is a data mart?",
+    "answer": "A data mart is a subset of a data warehouse that provides aggregated or limited historical data.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "5" }]
+  },
+  {
+    "id": "BI_Q12",
+    "question": "What is a star schema?",
+    "answer": "A star schema consists of a central fact table connected to multiple dimension tables.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "12" }]
+  },
+  {
+    "id": "BI_Q13",
+    "question": "What is stored in a fact table?",
+    "answer": "A fact table stores numeric measures and foreign keys to dimension tables.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "12" }]
+  },
+  {
+    "id": "BI_Q14",
+    "question": "What are dimensions in a multidimensional model?",
+    "answer": "Dimensions provide descriptive context such as time, location, or product.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "8" }]
+  },
+  {
+    "id": "BI_Q15",
+    "question": "What does slicing mean in OLAP?",
+    "answer": "Slicing means selecting data by fixing one dimension value.",
+    "references": [{ "document": "BI lecture notes.pdf", "pages": "9" }]
+  }
+]

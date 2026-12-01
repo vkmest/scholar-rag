@@ -1,0 +1,98 @@
+[
+  {
+    "id": "RAG_Q1",
+    "question": "What limitations of LLMs does retrieval-augmented generation address?",
+    "answer": "RAG addresses the knowledge cutoff of frozen parametric knowledge, the lack of access to private documents, and hallucination when the model lacks knowledge.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "1" }]
+  },
+  {
+    "id": "RAG_Q2",
+    "question": "Who popularised RAG and in which year?",
+    "answer": "RAG was popularised by Lewis et al. in 2020.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "1" }]
+  },
+  {
+    "id": "RAG_Q3",
+    "question": "Why is RAG often preferred over fine-tuning on the documents?",
+    "answer": "The knowledge base can be updated without retraining, answers can cite their sources, and indexing is much cheaper than GPU training.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "1" }]
+  },
+  {
+    "id": "RAG_Q4",
+    "question": "What goes wrong if chunks are too large?",
+    "answer": "The embedding averages several topics and matches queries less precisely, and fewer chunks fit into the context window.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "2" }]
+  },
+  {
+    "id": "RAG_Q5",
+    "question": "How much should consecutive chunks overlap and why?",
+    "answer": "About 10 to 20 percent, so that a sentence on a chunk boundary is not cut in half.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "2" }]
+  },
+  {
+    "id": "RAG_Q6",
+    "question": "Why should chunks keep the page number as metadata?",
+    "answer": "Page metadata enables precise citations and lets users open the original page to verify the answer.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "2" }]
+  },
+  {
+    "id": "RAG_Q7",
+    "question": "How is cosine similarity computed?",
+    "answer": "Cosine similarity is the dot product of two vectors divided by the product of their lengths; for normalised vectors it equals the dot product.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "3" }]
+  },
+  {
+    "id": "RAG_Q8",
+    "question": "When are approximate nearest neighbour indexes like HNSW needed?",
+    "answer": "For millions of vectors, where brute-force search becomes too slow; they trade a little recall for much faster search.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "3" }]
+  },
+  {
+    "id": "RAG_Q9",
+    "question": "What does the b parameter in BM25 control?",
+    "answer": "The b parameter, usually 0.75, controls document length normalisation.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "RAG_Q10",
+    "question": "What value is commonly used for the constant k in Reciprocal Rank Fusion?",
+    "answer": "The constant k is commonly set to 60.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "RAG_Q11",
+    "question": "Why combine keyword search with vector search?",
+    "answer": "Embeddings can miss exact terms such as rare names, abbreviations, symbols or codes, which keyword search like BM25 handles well.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "4" }]
+  },
+  {
+    "id": "RAG_Q12",
+    "question": "What should the model do when the sources do not contain the answer?",
+    "answer": "It should say that the sources do not contain the answer instead of guessing.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "5" }]
+  },
+  {
+    "id": "RAG_Q13",
+    "question": "Why do follow-up questions need to be rewritten before retrieval?",
+    "answer": "Follow-ups contain references like 'its' that retrieve nothing useful, so they are rewritten into standalone questions using the chat history.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "5" }]
+  },
+  {
+    "id": "RAG_Q14",
+    "question": "How is Mean Reciprocal Rank defined?",
+    "answer": "MRR averages 1/rank of the first relevant result over all questions.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "6" }]
+  },
+  {
+    "id": "RAG_Q15",
+    "question": "What is the difference between precision@k and recall@k?",
+    "answer": "Precision@k is the fraction of the top k chunks that are relevant; recall@k is the fraction of all relevant pages found in the top k.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "6" }]
+  },
+  {
+    "id": "RAG_Q16",
+    "question": "Which latency statistics are usually reported?",
+    "answer": "The median (p50) and 95th percentile (p95) of end-to-end response time, split into retrieval and generation time.",
+    "references": [{ "document": "rag-lecture-notes.pdf", "pages": "6" }]
+  }
+]

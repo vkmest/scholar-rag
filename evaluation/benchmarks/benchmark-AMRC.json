@@ -1,0 +1,62 @@
+[
+  {
+    "id": "AMRC_Q1",
+    "question": "What is the goal of a regression model?",
+    "answer": "The goal of a regression model is to describe an output variable y in terms of one or more input variables.",
+    "references": [{ "document": "AMRC.pdf", "pages": "7" }]
+  },
+  {
+    "id": "AMRC_Q2",
+    "question": "What are input variables called in a regression model?",
+    "answer": "Input variables are called predictors or independent variables.",
+    "references": [{ "document": "AMRC.pdf", "pages": "7" }]
+  },
+  {
+    "id": "AMRC_Q3",
+    "question": "What is the general form of a regression model?",
+    "answer": "The general form of a regression model is y = f(x1, x2, ..., xp) + ε.",
+    "references": [{ "document": "AMRC.pdf", "pages": "7" }]
+  },
+  {
+    "id": "AMRC_Q4",
+    "question": "What problem does Ridge regression address?",
+    "answer": "Ridge regression addresses multicollinearity and unstable coefficient estimates.",
+    "references": [{ "document": "AMRC.pdf", "pages": "26–27" }]
+  },
+  {
+    "id": "AMRC_Q5",
+    "question": "What is the formula of a linear regression model?",
+    "answer": "The linear regression model is y = β0 + β1x1 + … + βpxp + ε.",
+    "references": [{ "document": "AMRC.pdf", "pages": "7" }]
+  },
+  {
+    "id": "AMRC_Q6",
+    "question": "What do the coefficients β represent?",
+    "answer": "The coefficients β are unknown parameters that are estimated from data.",
+    "references": [{ "document": "AMRC.pdf", "pages": "7" }]
+  },
+  {
+    "id": "AMRC_Q7",
+    "question": "What are residuals in linear regression?",
+    "answer": "Residuals are the differences between observed values and fitted values.",
+    "references": [{ "document": "AMRC.pdf", "pages": "8" }]
+  },
+  {
+    "id": "AMRC_Q8",
+    "question": "What estimation method is commonly used for linear regression?",
+    "answer": "Least Squares estimation is commonly used for linear regression.",
+    "references": [{ "document": "AMRC.pdf", "pages": "8–9" }]
+  },
+  {
+    "id": "AMRC_Q9",
+    "question": "What does the Least Squares method minimize?",
+    "answer": "Least Squares minimizes the residual sum of squares (RSS).",
+    "references": [{ "document": "AMRC.pdf", "pages": "9" }]
+  },
+  {
+    "id": "AMRC_Q10",
+    "question": "What is the matrix form of the linear regression model?",
+    "answer": "The matrix form is y = Xβ + ε.",
+    "references": [{ "document": "AMRC.pdf", "pages": "8" }]
+  }
+]
