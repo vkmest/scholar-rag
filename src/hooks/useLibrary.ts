@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchHealth } from "../services/api";
+import { createEmbedder, preloadLocalModel } from "../services/embedder";
 import { INDEX_VERSION, MAX_FILE_BYTES, ingestPdf } from "../services/pipeline";
 import { storage } from "../services/storage";
 import type { DocumentMeta, EmbeddedChunk, HealthResponse } from "../types";
@@ -19,6 +20,10 @@ export function useLibrary(notify: (message: string) => void) {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
   const queue = useRef(Promise.resolve());
+  const embedder = useMemo(() => createEmbedder(health), [health]);
+  // Queued jobs read the embedder at run time (health may arrive after they were queued).
+  const embedderRef = useRef(embedder);
+  embedderRef.current = embedder;
 
   const patch = useCallback((id: string, changes: Partial<DocumentMeta>) => {
     setDocuments((docs) =>
@@ -37,7 +42,9 @@ export function useLibrary(notify: (message: string) => void) {
       const run = async () => {
         patch(doc.id, { status: "processing", statusText: "Starting…", progress: 0 });
         try {
-          const result = await ingestPdf(doc, data, (statusText, progress) => patch(doc.id, { statusText, progress }));
+          const result = await ingestPdf(doc, data, embedderRef.current, (statusText, progress) =>
+            patch(doc.id, { statusText, progress }),
+          );
           await storage.replaceChunks(doc.id, result.chunks);
           setChunks((all) => [...all.filter((c) => c.documentId !== doc.id), ...result.chunks]);
           patch(doc.id, {
@@ -137,8 +144,11 @@ export function useLibrary(notify: (message: string) => void) {
       const [saved, h] = await Promise.all([storage.loadLibrary(), fetchHealth()]);
       if (cancelled) return;
       setHealth(h);
+      embedderRef.current = createEmbedder(h);
       if (!h) notify("The API is not reachable. Is the server running?");
-      else if (!h.hasGeminiKey) notify("The server has no GEMINI_API_KEY configured, see the README.");
+      else if (!h.ok) notify("The server is missing an API key (see the README).");
+      // Returning visitor: warm up the (cached) local model so the first question is fast.
+      if (saved.documents.length && embedderRef.current.local) preloadLocalModel(embedderRef.current.model);
       setDocuments(saved.documents);
       setChunks(saved.chunks);
       setLoaded(true);
@@ -148,7 +158,7 @@ export function useLibrary(notify: (message: string) => void) {
         const stale =
           doc.status === "processing" ||
           (doc.status === "ready" && doc.indexVersion !== INDEX_VERSION) ||
-          (h && docChunks.some((c) => c.embeddingModel !== h.embedModel));
+          (h && docChunks.some((c) => c.embeddingModel !== embedderRef.current.model));
         if (!stale) continue;
         const blob = await storage.getFile(doc.id);
         if (blob) enqueue(doc, await blob.arrayBuffer());
@@ -167,5 +177,5 @@ export function useLibrary(notify: (message: string) => void) {
 
   const isProcessing = documents.some((d) => d.status === "processing");
 
-  return { documents, health, loaded, searchable, isProcessing, upload, loadSample, remove, toggle, retry, clear };
+  return { documents, health, embedder, loaded, searchable, isProcessing, upload, loadSample, remove, toggle, retry, clear };
 }

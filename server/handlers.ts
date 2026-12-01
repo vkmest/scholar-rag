@@ -149,10 +149,13 @@ export const handleAnswer = async (request: Request) => {
 };
 
 export const handleHealth = async () => {
+  const browser = config.embedProvider === "browser";
+  const chatKey = config.chatProvider === "deepseek" ? !!config.deepseekApiKey : !!config.geminiApiKey;
   const res: HealthResponse = {
-    ok: !!config.geminiApiKey,
-    embedModel: config.embedModel,
-    embedDims: config.embedDims,
+    ok: chatKey && (browser || !!config.geminiApiKey),
+    embedProvider: config.embedProvider,
+    embedModel: browser ? config.localEmbedModel : config.embedModel,
+    embedDims: browser ? 384 : config.embedDims,
     chatProvider: config.chatProvider,
     chatModel: config.chatModel,
     hasGeminiKey: !!config.geminiApiKey,

@@ -1,11 +1,12 @@
 /**
- * Smoke-tests your API keys and model names before you run the app.
+ * Smoke-tests your configuration (keys, model names, embedding backend) before you run the app.
  *
  *   npm run check:api
  */
 import { config } from "../server/config";
 import { embedTexts } from "../server/gemini";
 import { completeJson, streamChat } from "../server/llm";
+import { loadLocalEmbedder } from "../src/rag/localModels";
 import { dot } from "../src/rag/retrieval";
 
 const ok = (msg: string) => console.log(`  \x1b[32m✔\x1b[0m ${msg}`);
@@ -21,25 +22,45 @@ const step = async (name: string, fn: () => Promise<string>) => {
   }
 };
 
-console.log("\nConfiguration");
-console.log(`  GEMINI_API_KEY    ${config.geminiApiKey ? "set" : "MISSING (required)"}`);
-console.log(`  DEEPSEEK_API_KEY  ${config.deepseekApiKey ? "set" : "not set (optional)"}`);
-console.log(`  Embeddings        ${config.embedModel} (${config.embedDims} dims)`);
-console.log(`  Answers           ${config.chatProvider} / ${config.chatModel}\n`);
+const browser = config.embedProvider === "browser";
+const chatKeyName = config.chatProvider === "deepseek" ? "DEEPSEEK_API_KEY" : "GEMINI_API_KEY";
+const geminiNeeded = !browser || config.chatProvider === "gemini";
 
-console.log("Checks");
-await step("Embeddings", async () => {
-  const [a, b, c] = await embedTexts(
-    ["Cosine similarity measures the angle between vectors.", "The dot product of unit vectors equals cosine similarity.", "Pasta should be cooked al dente."],
-    "document",
-  );
-  if (!a || !b || !c) throw new Error("expected 3 separate vectors (got a merged batch)");
-  if (a.length !== config.embedDims) throw new Error(`expected ${config.embedDims} dims, got ${a.length}`);
+console.log("\nConfiguration");
+console.log(
+  `  Embeddings        ${browser ? `${config.localEmbedModel} (runs in the browser, no key needed)` : `${config.embedModel} (Gemini API)`}`,
+);
+console.log(`  Answers           ${config.chatProvider} / ${config.chatModel} (uses ${chatKeyName})`);
+console.log(`  GEMINI_API_KEY    ${config.geminiApiKey ? "set" : geminiNeeded ? "MISSING (required)" : "not set (not needed)"}`);
+console.log(`  DEEPSEEK_API_KEY  ${config.deepseekApiKey ? "set" : "not set (optional)"}\n`);
+
+const TEXTS = [
+  "Cosine similarity measures the angle between vectors.",
+  "The dot product of unit vectors equals cosine similarity.",
+  "Pasta should be cooked al dente.",
+];
+
+const checkVectors = ([a, b, c]: number[][], dims: number) => {
+  if (!a || !b || !c) throw new Error("expected 3 separate vectors");
+  if (a.length !== dims) throw new Error(`expected ${dims} dims, got ${a.length}`);
   const related = dot(a, b);
   const unrelated = dot(a, c);
   if (related <= unrelated) throw new Error(`similar texts should score higher (${related.toFixed(3)} vs ${unrelated.toFixed(3)})`);
   return `3 vectors × ${a.length} dims, related=${related.toFixed(3)} > unrelated=${unrelated.toFixed(3)}`;
-});
+};
+
+console.log("Checks");
+if (browser) {
+  // The web app runs this model in the browser; here the same ONNX model runs in Node.
+  await step(`Local embedding model (${config.localEmbedModel})`, async () => {
+    const model = await loadLocalEmbedder(config.localEmbedModel, { device: "cpu" });
+    return checkVectors(await model.embed(TEXTS, "document"), model.spec.dims);
+  });
+} else {
+  await step(`Gemini embeddings (${config.embedModel})`, async () =>
+    checkVectors(await embedTexts(TEXTS, "document"), config.embedDims),
+  );
+}
 
 await step(`Query rewrite (${config.chatModel})`, async () => {
   const res = await completeJson<{ standaloneQuestion?: string }>({

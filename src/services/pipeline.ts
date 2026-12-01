@@ -8,7 +8,8 @@
 import { chunkDocument } from "../rag/chunker";
 import { l2normalize, retrieve, type RetrievalResult } from "../rag/retrieval";
 import type { ChatMessage, DocumentMeta, EmbeddedChunk, HistoryTurn } from "../types";
-import { embed, embedRatePerMinute, rewriteQuestion, streamAnswer } from "./api";
+import { embedRatePerMinute, rewriteQuestion, streamAnswer } from "./api";
+import type { Embedder } from "./embedder";
 import { readPdfPages } from "./pdf";
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -22,6 +23,7 @@ const titleOf = (fileName: string) => fileName.replace(/\.pdf$/i, "").replace(/[
 export const ingestPdf = async (
   doc: Pick<DocumentMeta, "id" | "name">,
   data: ArrayBuffer,
+  embedder: Embedder,
   onStatus: (text: string, progress: number) => void,
 ): Promise<{ pageCount: number; chunks: EmbeddedChunk[] }> => {
   onStatus("Reading PDF…", 0.02);
@@ -38,19 +40,28 @@ export const ingestPdf = async (
     throw new Error("No selectable text found. Scanned PDFs need OCR first.");
   }
 
-  const { model, vectors } = await embed(
+  const started = performance.now();
+  const vectors = await embedder.embed(
     "document",
     chunks.map((c) => c.text),
     {
       titles: chunks.map(() => titleOf(doc.name)),
-      onProgress: ({ done, total, waitingMs }) => {
+      onProgress: ({ done, total, waitingMs, downloading }) => {
         const progress = 0.2 + 0.8 * (done / total);
+        if (downloading) {
+          const pct = Math.round(downloading.progress * 100);
+          onStatus(`Downloading the AI model (${Math.round(downloading.totalMb)} MB, first time only) · ${pct}%`, 0.2);
+          return;
+        }
         if (waitingMs) {
           onStatus(`${done} of ${total} chunks · free-tier pause, resuming in ${Math.ceil(waitingMs / 1000)}s`, progress);
           return;
         }
-        // Time left is bounded by the per-minute embedding quota.
-        const minutesLeft = (total - done) / embedRatePerMinute();
+        // Estimate time left: API embeddings are bound by the quota, local ones by measured speed.
+        const elapsedMin = (performance.now() - started) / 60_000;
+        const minutesLeft = embedder.local
+          ? done > 0 ? ((total - done) / done) * elapsedMin : 0
+          : (total - done) / embedRatePerMinute();
         const eta = minutesLeft > 1 ? ` · about ${Math.ceil(minutesLeft)} min left` : "";
         onStatus(`Embedding ${done} of ${total} chunks${eta}`, progress);
       },
@@ -59,7 +70,7 @@ export const ingestPdf = async (
 
   return {
     pageCount: pages.length,
-    chunks: chunks.map((c, i) => ({ ...c, embedding: l2normalize(vectors[i]!), embeddingModel: model })),
+    chunks: chunks.map((c, i) => ({ ...c, embedding: l2normalize(vectors[i]!), embeddingModel: embedder.model })),
   };
 };
 
@@ -81,6 +92,7 @@ export const askQuestion = async (
   question: string,
   history: HistoryTurn[],
   chunks: EmbeddedChunk[],
+  embedder: Embedder,
   { onStage, onRetrieved, onText, signal }: AskCallbacks,
 ) => {
   const started = performance.now();
@@ -89,7 +101,7 @@ export const askQuestion = async (
   const { standaloneQuestion, searchQueries } = await rewriteQuestion(question, history, signal);
 
   onStage("searching");
-  const { vectors } = await embed("query", searchQueries, { signal });
+  const vectors = await embedder.embed("query", searchQueries, { signal });
   const retrieval = retrieve(searchQueries, vectors.map(l2normalize), chunks);
   const retrievalMs = performance.now() - started;
   onRetrieved(retrieval, { standaloneQuestion, searchQueries });

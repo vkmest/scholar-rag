@@ -1,21 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { askQuestion, toHistory } from "../services/pipeline";
 import { storage } from "../services/storage";
+import type { Embedder } from "../services/embedder";
 import type { ChatMessage, EmbeddedChunk } from "../types";
 
 const isAbort = (err: unknown) => err instanceof DOMException && err.name === "AbortError";
 
 /** Chat state: sending questions, streaming answers, stop/retry and persistence. */
-export function useChat(searchable: EmbeddedChunk[]) {
+export function useChat(searchable: EmbeddedChunk[], embedder: Embedder) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isBusy, setIsBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
 
+  // Restore the chat. An answer that was still in progress when the page closed
+  // is shown as interrupted, so the user can retry it.
   useEffect(() => {
     storage.loadMessages().then((saved) =>
-      setMessages(saved.map((m) => (m.status === "done" || m.status === "error" ? m : { ...m, status: "error" }))),
+      setMessages(
+        saved.map((m): ChatMessage =>
+          m.status === "done" || m.status === "error"
+            ? m
+            : m.content
+              ? { ...m, status: "done", stage: undefined, content: `${m.content}
+
+_(interrupted)_` }
+              : { ...m, status: "error", stage: undefined, content: "This answer was interrupted. Try again." },
+        ),
+      ),
     );
   }, []);
 
@@ -37,12 +50,17 @@ export function useChat(searchable: EmbeddedChunk[]) {
       const now = Date.now();
       const userMsg: ChatMessage = { id: crypto.randomUUID(), role: "user", content: question, createdAt: now, status: "done" };
       const botId = crypto.randomUUID();
-      setMessages((m) => [
-        ...m,
-        userMsg,
-        { id: botId, role: "assistant", content: "", createdAt: now + 1, status: "thinking", stage: "rewriting" },
-      ]);
+      const placeholder: ChatMessage = {
+        id: botId,
+        role: "assistant",
+        content: "",
+        createdAt: now + 1,
+        status: "thinking",
+        stage: "rewriting",
+      };
+      setMessages((m) => [...m, userMsg, placeholder]);
       void storage.putMessage(userMsg);
+      void storage.putMessage(placeholder);
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -51,7 +69,7 @@ export function useChat(searchable: EmbeddedChunk[]) {
       let trace: ChatMessage["trace"] = {};
       let partial = "";
       try {
-        const result = await askQuestion(question, history, searchable, {
+        const result = await askQuestion(question, history, searchable, embedder, {
           signal: controller.signal,
           onStage: (stage) => patch(botId, { stage }),
           onRetrieved: ({ sources }, info) => {
@@ -93,7 +111,7 @@ export function useChat(searchable: EmbeddedChunk[]) {
         setIsBusy(false);
       }
     },
-    [isBusy, patch, searchable],
+    [embedder, isBusy, patch, searchable],
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);

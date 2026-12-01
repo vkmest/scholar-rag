@@ -126,6 +126,8 @@ export interface AnswerRequest {
 
 export interface HealthResponse {
   ok: boolean;
+  /** "browser": embeddings run on the visitor's device; "gemini": via the Gemini API. */
+  embedProvider: "browser" | "gemini";
   embedModel: string;
   embedDims: number;
   chatProvider: string;

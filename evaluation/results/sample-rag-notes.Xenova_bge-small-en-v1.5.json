@@ -2,21 +2,21 @@
   "summary": {
     "vector": {
       "hitRate": 1,
-      "precision": 0.35416666666666663,
+      "precision": 0.3333333333333333,
       "recall": 1,
-      "mrr": 1
+      "mrr": 0.8489583333333334
     },
     "keyword": {
       "hitRate": 1,
-      "precision": 0.29166666666666663,
+      "precision": 0.28125,
       "recall": 1,
-      "mrr": 0.96875
+      "mrr": 0.9270833333333334
     },
     "hybrid": {
       "hitRate": 1,
-      "precision": 0.3229166666666667,
+      "precision": 0.29166666666666663,
       "recall": 1,
-      "mrr": 0.96875
+      "mrr": 0.8802083333333334
     }
   },
   "rows": [
@@ -24,9 +24,9 @@
       "id": "RAG_Q1",
       "question": "What limitations of LLMs does retrieval-augmented generation address?",
       "searchQueries": [
-        "What limitations of large language models does retrieval-augmented generation address?",
-        "retrieval-augmented generation LLM limitations hallucinations factual accuracy",
-        "RAG external knowledge grounding knowledge cutoff large language models"
+        "What limitations of LLMs does retrieval-augmented generation address?",
+        "retrieval-augmented generation mitigates hallucination and knowledge cutoff in large language models",
+        "RAG external non-parametric memory limitations of parametric knowledge in LLMs"
       ],
       "metrics": {
         "vector": {
@@ -36,25 +36,25 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1"
           ]
         },
         "keyword": {
           "hit": 1,
-          "precision": 0.16666666666666666,
+          "precision": 0.3333333333333333,
           "recall": 1,
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#3"
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#2"
           ]
         },
         "hybrid": {
@@ -64,88 +64,88 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#2"
+            "rag-lecture-notes.pdf#6"
           ]
         }
       },
-      "retrievalMs": 1459.9121,
-      "generationMs": 1945.2277000000004,
-      "answer": "Retrieval-augmented generation (RAG) addresses three limitations of LLMs’ parametric knowledge [1]:\n\n- **Frozen knowledge cutoff:** the model does not know events or documents created after training [1].\n- **No access to private material:** the model has never seen material such as course lecture notes, a company wiki, or a student’s own papers [1].\n- **Hallucination:** when the model lacks knowledge, it may produce a fluent but incorrect answer [1].\n\nRAG addresses these by retrieving relevant passages from an external document collection at question time and placing them in the prompt so the model answers using those passages [1].",
-      "answerSimilarity": 0.925154194759081
+      "retrievalMs": 1320.0018000000002,
+      "generationMs": 1947.8254000000002,
+      "answer": "The lecture notes identify **three practical limitations of LLMs’ parametric knowledge** that RAG addresses [1]:\n\n- **Frozen knowledge cutoff:** events and documents created after training are unknown to the model [1].\n- **No access to private material:** the model has never seen materials such as course notes, internal wikis, or a student’s own papers [1].\n- **Hallucination:** when the model lacks knowledge, it may still produce a fluent but incorrect answer [1].\n\nRAG addresses these by retrieving relevant passages from an external document collection at question time and placing them in the prompt, so the model answers using those passages [1].",
+      "answerSimilarity": 0.7390147092847239
     },
     {
       "id": "RAG_Q2",
       "question": "Who popularised RAG and in which year?",
       "searchQueries": [
         "Who popularised RAG and in which year?",
-        "retrieval-augmented generation RAG origin introduction popularization",
-        "RAG paper retrieval augmented generation publication year"
+        "retrieval-augmented generation origin popularization year",
+        "RAG introduced paper 2020"
       ],
       "metrics": {
         "vector": {
           "hit": 1,
-          "precision": 0.5,
+          "precision": 0.3333333333333333,
           "recall": 1,
-          "rr": 1,
+          "rr": 0.5,
           "pages": [
-            "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#4"
           ]
         },
         "keyword": {
           "hit": 1,
-          "precision": 0.3333333333333333,
+          "precision": 0.16666666666666666,
           "recall": 1,
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#1"
+            "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#3"
           ]
         },
         "hybrid": {
           "hit": 1,
-          "precision": 0.5,
+          "precision": 0.16666666666666666,
           "recall": 1,
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#1"
+            "rag-lecture-notes.pdf#4"
           ]
         }
       },
-      "retrievalMs": 2118.9336999999996,
-      "generationMs": 1172.2037,
-      "answer": "**Lewis et al.** popularised RAG, in **2020** [3]. They combined a neural retriever with a sequence-to-sequence generator for knowledge-intensive tasks [3].",
-      "answerSimilarity": 0.9179122182638336
+      "retrievalMs": 1945.571,
+      "generationMs": 1567.5258999999996,
+      "answer": "The documents do not cover who popularised RAG or in which year — no source mentions the origin, authors, or date of the technique.\n\nWhat the sources do say is only *why* RAG is used: LLMs' parametric knowledge is frozen at a knowledge cutoff, lacks private material, and can hallucinate, so RAG retrieves relevant passages at question time and places them in the prompt [1].",
+      "answerSimilarity": 0.6961489850030622
     },
     {
       "id": "RAG_Q3",
       "question": "Why is RAG often preferred over fine-tuning on the documents?",
       "searchQueries": [
-        "Why is retrieval-augmented generation (RAG) often preferred over fine-tuning on the documents?",
-        "retrieval-augmented generation versus fine-tuning document question answering advantages",
-        "RAG compared to fine-tuning large language models external knowledge retrieval"
+        "Why is Retrieval-Augmented Generation (RAG) often preferred over fine-tuning on the documents?",
+        "RAG vs fine-tuning documents advantages retrieval augmented generation",
+        "fine-tuning versus retrieval augmented generation knowledge documents comparison"
       ],
       "metrics": {
         "vector": {
           "hit": 1,
-          "precision": 0.5,
+          "precision": 0.3333333333333333,
           "recall": 1,
           "rr": 1,
           "pages": [
@@ -153,7 +153,7 @@
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#4"
           ]
         },
@@ -166,9 +166,9 @@
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#2"
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#4"
           ]
         },
         "hybrid": {
@@ -180,38 +180,38 @@
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#5"
+            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#3"
           ]
         }
       },
-      "retrievalMs": 2222.077299999999,
-      "generationMs": 1441.8526000000002,
-      "answer": "RAG is preferred over fine-tuning on the documents because of three main advantages [1]:\n\n1. **Easy updates** — the knowledge base can be updated simply by adding or removing documents, without retraining [1].\n2. **Verifiability** — answers can cite the passages they were based on, so users can check them [1].\n3. **Low cost** — only the documents need to be indexed, which takes seconds to minutes rather than hours of GPU training [1].\n\nUnderlying these advantages is the fact that a model's parametric knowledge is frozen at a knowledge cutoff, does not include private material, and may lead to hallucination when knowledge is missing — problems RAG addresses by retrieving passages and placing them in the prompt at question time [2].",
-      "answerSimilarity": 0.791399140187151
+      "retrievalMs": 2174.2175000000007,
+      "generationMs": 2030.6936999999998,
+      "answer": "RAG is often preferred over fine-tuning on the documents for three main reasons [2]:\n\n- **Easy updates:** The knowledge base can be changed by adding or removing documents, without retraining the model [2].\n- **Verifiability:** Answers can cite the passages they were based on, so users can check them [2].\n- **Lower cost:** Only the documents need to be indexed, which takes seconds to minutes rather than hours of GPU training [2].\n\nMore generally, RAG retrieves relevant passages at question time and places them in the prompt so the model can answer from them [1].",
+      "answerSimilarity": 0.7042051443365314
     },
     {
       "id": "RAG_Q4",
       "question": "What goes wrong if chunks are too large?",
       "searchQueries": [
         "What goes wrong if chunks are too large?",
-        "large chunk size drawbacks retrieval augmented generation",
-        "chunking trade-offs context window noise redundancy"
+        "drawbacks of large chunk size in retrieval augmented generation",
+        "effect of chunking granularity on retrieval quality and context window"
       ],
       "metrics": {
         "vector": {
           "hit": 1,
           "precision": 0.3333333333333333,
           "recall": 1,
-          "rr": 1,
+          "rr": 0.5,
           "pages": [
-            "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#2",
+            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#5"
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#2"
           ]
         },
         "keyword": {
@@ -221,40 +221,40 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#5"
           ]
         },
         "hybrid": {
           "hit": 1,
-          "precision": 0.3333333333333333,
+          "precision": 0.16666666666666666,
           "recall": 1,
-          "rr": 1,
+          "rr": 0.25,
           "pages": [
-            "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#5"
+            "rag-lecture-notes.pdf#2",
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#6"
           ]
         }
       },
-      "retrievalMs": 1511.1533999999992,
-      "generationMs": 1342.6643999999997,
-      "answer": "If chunks are too large:\n\n- The embedding becomes an average of several topics, so it matches queries less precisely [1].\n- Fewer chunks fit into the LLM’s context window [1].",
-      "answerSimilarity": 0.8943980272373028
+      "retrievalMs": 1301.9112999999998,
+      "generationMs": 1694.6517999999996,
+      "answer": "If chunks are too large, two problems arise:\n\n- **Imprecise matching:** the embedding becomes an average of several topics, so it matches queries less precisely [4].\n- **Context-window pressure:** fewer chunks fit into the LLM's context window [4].\n\nThe notes present chunk size as a trade-off — the opposite failure (chunks too small) means a single chunk lacks the context needed to answer, and related sentences end up split across different chunks [4]. In practice, chunks of roughly 500–1000 characters (about 100–250 tokens) are recommended for lecture notes and papers [4].",
+      "answerSimilarity": 0.755303949408849
     },
     {
       "id": "RAG_Q5",
       "question": "How much should consecutive chunks overlap and why?",
       "searchQueries": [
-        "How much should consecutive chunks overlap, and why?",
-        "chunk overlap size rationale text segmentation",
-        "overlapping windows between consecutive chunks retrieval"
+        "How much should consecutive chunks overlap and why?",
+        "chunk overlap size document chunking retrieval augmented generation",
+        "sliding window chunking overlap rationale"
       ],
       "metrics": {
         "vector": {
@@ -264,10 +264,10 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#1"
           ]
         },
@@ -281,8 +281,8 @@
             "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#1"
           ]
         },
         "hybrid": {
@@ -296,22 +296,22 @@
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#1"
           ]
         }
       },
-      "retrievalMs": 1951.411500000002,
-      "generationMs": 1872.5964999999997,
-      "answer": "**Overlap: about 10–20% of the chunk size** — consecutive chunks \"usually overlap by about 10 to 20 percent\" [1].\n\n**Why overlap matters:** without it, \"a sentence that falls on a chunk boundary is cut in half and neither chunk contains the complete statement\" [1]. Overlap ensures such boundary-spanning statements survive intact in at least one chunk.\n\n**Related guidance from the same section:**\n- Splitting on sentence boundaries rather than a fixed character count \"further reduces this problem\" [1].\n- Chunk size itself is a trade-off: too small and a chunk lacks the context to answer a question (related sentences get separated); too large and the embedding becomes \"an average of several topics,\" matching queries less precisely while fewer chunks fit in the LLM's context window [2]. Practical sizes are roughly 500–1000 characters (about 100–250 tokens) for lecture notes and papers [1][2].\n- Each chunk should carry metadata (at least document name and page number) so that precise citations and page-opening are possible [1].",
-      "answerSimilarity": 0.7518190839368974
+      "retrievalMs": 1299.9602000000014,
+      "generationMs": 2676.375500000002,
+      "answer": "**Overlap:** Consecutive chunks usually overlap by about **10 to 20 percent** [1].\n\n**Why:** Without overlap, a sentence that falls on a chunk boundary is cut in half, so neither chunk contains the complete statement [1]. Overlap ensures boundary-spanning text survives intact in at least one chunk. The notes add that splitting on sentence boundaries instead of a fixed character count further reduces this problem [1].\n\n**Related context:** This overlap sits within a broader chunk-size trade-off — chunks that are too small lack the context needed to answer a question and scatter related sentences across chunks, while chunks that are too large produce embeddings that average several topics and match queries less precisely [2]. In practice, chunks of roughly 500–1000 characters (about 100–250 tokens) work well for lecture notes and papers [1][2].",
+      "answerSimilarity": 0.7422541022939669
     },
     {
       "id": "RAG_Q6",
       "question": "Why should chunks keep the page number as metadata?",
       "searchQueries": [
         "Why should chunks keep the page number as metadata?",
-        "document chunk metadata page number provenance citation",
-        "retrieval augmented generation chunking page numbers source attribution"
+        "document chunk metadata page number provenance",
+        "RAG chunking source page citation metadata"
       ],
       "metrics": {
         "vector": {
@@ -322,8 +322,8 @@
           "pages": [
             "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#3"
           ]
@@ -336,10 +336,10 @@
           "pages": [
             "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#1"
           ]
         },
         "hybrid": {
@@ -350,25 +350,25 @@
           "pages": [
             "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#1"
           ]
         }
       },
-      "retrievalMs": 1611.066999999999,
-      "generationMs": 1076.1526999999987,
-      "answer": "Chunks should keep the page number (along with the document name) as metadata because that metadata is what makes **precise citations** possible — for example, citing \"page 4 of the lecture notes\" — and it lets users **open the original page to check the answer** [1].\n\nIn short, page-level metadata is what connects a retrieved chunk back to its exact location in the source, enabling verifiable, traceable citations rather than vague references [1].",
-      "answerSimilarity": 0.8614348304066768
+      "retrievalMs": 1292.9750000000022,
+      "generationMs": 1235.6919000000016,
+      "answer": "Chunks should keep the page number (along with the document name) as metadata because that metadata is what makes precise citations possible and lets users verify the answer:\n\n- **Precise citations:** the metadata is what allows citations such as \"page 4 of the lecture notes\" [1].\n- **Verifiability:** it lets users open the original page to check the answer themselves [1].",
+      "answerSimilarity": 0.7211393476725262
     },
     {
       "id": "RAG_Q7",
       "question": "How is cosine similarity computed?",
       "searchQueries": [
         "How is cosine similarity computed?",
-        "cosine similarity formula dot product vector norms",
-        "calculate cosine similarity between vectors"
+        "cosine similarity formula dot product normalized vectors",
+        "cosine distance vector space model computation"
       ],
       "metrics": {
         "vector": {
@@ -378,25 +378,25 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#1"
+            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#2"
           ]
         },
         "keyword": {
           "hit": 1,
-          "precision": 0.3333333333333333,
+          "precision": 0.16666666666666666,
           "recall": 1,
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#3"
+            "rag-lecture-notes.pdf#1"
           ]
         },
         "hybrid": {
@@ -407,25 +407,25 @@
           "pages": [
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#4"
+            "rag-lecture-notes.pdf#6"
           ]
         }
       },
-      "retrievalMs": 1270.6095999999998,
-      "generationMs": 1079.0068000000028,
-      "answer": "Cosine similarity is the cosine of the angle between two vectors [1]:\n\n$$\\cos(a, b) = \\frac{a \\cdot b}{|a| \\cdot |b|}$$\n\n- It ranges from $-1$ to $1$, where $1$ means the vectors point in the same direction [1].\n- If all vectors are normalised to length 1, cosine similarity equals the dot product, which is cheaper to compute [1].",
-      "answerSimilarity": 0.8526813812271614
+      "retrievalMs": 1048.6337999999996,
+      "generationMs": 1380.7605999999978,
+      "answer": "Cosine similarity is computed as the cosine of the angle between two vectors [1]:\n\n$$\\cos(a, b) = \\frac{a \\cdot b}{|a| \\cdot |b|}$$\n\n- The value ranges from $-1$ to $1$, where $1$ means the vectors point in the same direction [1].\n- If all vectors are normalised to length 1, cosine similarity equals the dot product, which is cheaper to compute [1].",
+      "answerSimilarity": 0.9082164714798499
     },
     {
       "id": "RAG_Q8",
       "question": "When are approximate nearest neighbour indexes like HNSW needed?",
       "searchQueries": [
         "When are approximate nearest neighbour indexes like HNSW needed?",
-        "approximate nearest neighbor search HNSW high-dimensional similarity search necessity",
-        "exact versus approximate nearest neighbor indexing curse of dimensionality scalability"
+        "approximate nearest neighbor search HNSW use cases",
+        "when exact nearest neighbor search is infeasible high-dimensional ANN index"
       ],
       "metrics": {
         "vector": {
@@ -435,11 +435,11 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#1"
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#6"
           ]
         },
         "keyword": {
@@ -450,10 +450,10 @@
           "pages": [
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#2",
+            "rag-lecture-notes.pdf#5"
           ]
         },
         "hybrid": {
@@ -466,15 +466,15 @@
             "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#2"
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#5"
           ]
         }
       },
-      "retrievalMs": 1447.5609000000004,
-      "generationMs": 2172.668300000001,
-      "answer": "Approximate nearest neighbour indexes such as HNSW are needed when the collection becomes very large—**millions of vectors**—because comparing the query vector with every chunk vector becomes too slow [1]. For only a few thousand chunks, brute-force/exact search takes just milliseconds, so ANN indexing is unnecessary [1]. ANN indexes trade a small loss in recall for search times that grow roughly logarithmically with collection size [1].",
-      "answerSimilarity": 0.8098255171523079
+      "retrievalMs": 1516.8865000000005,
+      "generationMs": 1858.1548000000003,
+      "answer": "Approximate nearest neighbour (ANN) indexes such as HNSW are needed when the vector collection becomes large — for example, millions of vectors. With only a few thousand chunks, comparing the query vector against every chunk vector (brute-force/exact search) takes just milliseconds, but at millions of vectors this becomes too slow [1].\n\nANN indexes address this by trading a small loss in recall for search times that grow roughly logarithmically with collection size [1].",
+      "answerSimilarity": 0.6966005805060919
     },
     {
       "id": "RAG_Q9",
@@ -482,7 +482,7 @@
       "searchQueries": [
         "What does the b parameter in BM25 control?",
         "BM25 b parameter document length normalization",
-        "Okapi BM25 b parameter effect on term frequency and document length"
+        "BM25 parameter b effect on term frequency and document length"
       ],
       "metrics": {
         "vector": {
@@ -492,11 +492,11 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#2",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#3"
           ]
         },
         "keyword": {
@@ -522,24 +522,24 @@
             "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#3"
           ]
         }
       },
-      "retrievalMs": 1508.8701,
-      "generationMs": 1349.3633999999984,
-      "answer": "The **b** parameter in BM25 controls **document length normalisation** — it prevents long documents from being favoured simply because they contain more words. It is usually set to **0.75** [1].\n\nFor context, BM25's other parameter, **k1** (typically 1.2–2.0), controls term-frequency saturation: the tenth occurrence of a word adds much less to the score than the first [1].",
-      "answerSimilarity": 0.8874670368880461
+      "retrievalMs": 1208.6005000000005,
+      "generationMs": 1393.0897000000004,
+      "answer": "The **`b` parameter** in BM25 controls **document length normalisation** — it prevents long documents from being favoured simply because they contain more words [1]. It is usually set to **0.75** [1].\n\nFor context, the other parameter, `k1` (typically 1.2–2.0), controls term-frequency saturation, so that the tenth occurrence of a word adds much less to the score than the first [1].",
+      "answerSimilarity": 0.833735026408598
     },
     {
       "id": "RAG_Q10",
       "question": "What value is commonly used for the constant k in Reciprocal Rank Fusion?",
       "searchQueries": [
         "What value is commonly used for the constant k in Reciprocal Rank Fusion?",
-        "Reciprocal Rank Fusion RRF constant k value",
-        "RRF rank fusion parameter k 60"
+        "Reciprocal Rank Fusion constant k value 60",
+        "RRF k parameter default value"
       ],
       "metrics": {
         "vector": {
@@ -549,11 +549,11 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#3"
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#5"
           ]
         },
         "keyword": {
@@ -563,11 +563,11 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#3"
+            "rag-lecture-notes.pdf#1"
           ]
         },
         "hybrid": {
@@ -577,26 +577,26 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#3"
+            "rag-lecture-notes.pdf#1"
           ]
         }
       },
-      "retrievalMs": 1267.571299999996,
-      "generationMs": 885.4968999999983,
-      "answer": "The constant $k$ in Reciprocal Rank Fusion is commonly set to **60** [1].",
-      "answerSimilarity": 0.8238381802042145
+      "retrievalMs": 1446.5586999999978,
+      "generationMs": 1037.194500000005,
+      "answer": "The constant $k$ in Reciprocal Rank Fusion is commonly set to **60** [1]. Documents that appear near the top of several lists receive the highest fused score [1].",
+      "answerSimilarity": 0.6850296220220634
     },
     {
       "id": "RAG_Q11",
       "question": "Why combine keyword search with vector search?",
       "searchQueries": [
         "Why combine keyword search with vector search?",
-        "hybrid search sparse and dense retrieval advantages",
-        "BM25 keyword search semantic vector search complement"
+        "hybrid retrieval sparse dense lexical semantic search",
+        "benefits of combining keyword and vector search"
       ],
       "metrics": {
         "vector": {
@@ -606,8 +606,8 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#1"
@@ -642,31 +642,30 @@
           ]
         }
       },
-      "retrievalMs": 1388.5804999999964,
-      "generationMs": 2185.451399999998,
-      "answer": "## Why combine keyword search with vector search\n\n**Vector search alone has blind spots.** Embeddings capture *meaning*, but they can miss exact terms — rare names, abbreviations, formula symbols or product codes [1]. Classic keyword search handles these cases well [1].\n\n**Keyword search alone has its own weakness.** The standard ranking function is BM25, which scores documents by combining term frequency with inverse document frequency (IDF), using two parameters [1]:\n- $k_1$ (usually 1.2–2.0) controls term-frequency saturation — the tenth occurrence of a word adds much less than the first [1]\n- $b$ (usually 0.75) controls document-length normalisation, so long documents aren't favoured merely for containing more words [1]\n\n**The combination — hybrid retrieval** runs vector search and keyword search and merges the two rankings [1][2].\n\nBecause cosine similarities and BM25 scores live on different scales, they cannot simply be added [2]. **Reciprocal Rank Fusion (RRF)** sidesteps this by using only each document's rank in each list:\n\n$$\\text{RRF}(d) = \\sum_{\\text{lists}} \\frac{1}{k + \\text{rank}(d)}$$\n\nwith $k$ commonly set to 60 [2]. Documents appearing near the top of several lists receive the highest fused score [2]. A related technique is **query rewriting**: the user's question is corrected and expanded into several alternative queries, each searched, and all rankings fused [2].",
-      "answerSimilarity": 0.7744567947100879
+      "retrievalMs": 1331.9401999999973,
+      "generationMs": 2219.5115000000005,
+      "answer": "**They complement each other's weaknesses**, and combining them is called *hybrid retrieval*.\n\n**Why keyword search adds value**\n\nEmbeddings capture meaning, but they can miss exact terms such as **rare names, abbreviations, formula symbols or product codes**. Classic keyword search handles these well. The most widely used keyword ranking function is **BM25**, which scores a document for each query term by combining term frequency in the document with the inverse document frequency (IDF) of the term in the collection [1].\n\nBM25 has two parameters [1]:\n- $k_1$ (usually 1.2–2.0) controls **term-frequency saturation**: the tenth occurrence of a word adds much less to the score than the first.\n- $b$ (usually 0.75) controls **document length normalisation**, so long documents are not favoured just because they contain more words.\n\n**How the two rankings are combined**\n\nHybrid retrieval runs vector search and keyword search and merges the two rankings [1]. Because cosine similarities and BM25 scores are on different scales, they cannot simply be added; **Reciprocal Rank Fusion (RRF)** avoids this by using only each document's rank in each list [2]:\n\n$$\\text{RRF}(d) = \\sum_{\\text{lists}} \\frac{1}{k + \\text{rank}(d)}$$\n\nwith $k$ commonly set to 60. Documents appearing near the top of several lists receive the highest fused score [2].\n\n**Related technique:** *query rewriting* — the user's question is corrected and expanded into several alternative search queries, each searched, and all resulting rankings are fused [2].",
+      "answerSimilarity": 0.7473453185032476
     },
     {
       "id": "RAG_Q12",
       "question": "What should the model do when the sources do not contain the answer?",
       "searchQueries": [
-        "What should a model do when the sources do not contain the answer to a question?",
-        "What should a model do when the sources do not contain the answer?",
-        "abstention when retrieved documents lack supporting evidence",
-        "unanswerable question handling in retrieval-augmented generation faithfulness"
+        "What should the model do when the sources do not contain the answer?",
+        "model behavior when retrieved documents lack the answer abstain",
+        "insufficient evidence in source documents handling unknown answer retrieval augmented generation"
       ],
       "metrics": {
         "vector": {
           "hit": 1,
           "precision": 0.16666666666666666,
           "recall": 1,
-          "rr": 1,
+          "rr": 0.3333333333333333,
           "pages": [
-            "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#6"
           ]
@@ -679,67 +678,10 @@
           "pages": [
             "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#3"
-          ]
-        },
-        "hybrid": {
-          "hit": 1,
-          "precision": 0.16666666666666666,
-          "recall": 1,
-          "rr": 1,
-          "pages": [
-            "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#1",
-            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#2"
-          ]
-        }
-      },
-      "retrievalMs": 1403.1759999999995,
-      "generationMs": 924.0757000000012,
-      "answer": "The prompt should instruct the model to **say that the sources do not contain the answer instead of guessing** [1]. The lecture notes describe this instruction as \"one of the most effective defences against hallucination in RAG systems\" [1].\n\nRelated measures mentioned alongside it: numbering the sources and requiring a citation after each claim, and using a low sampling temperature such as 0.2 to reduce unsupported statements [1].",
-      "answerSimilarity": 0.703352645049373
-    },
-    {
-      "id": "RAG_Q13",
-      "question": "Why do follow-up questions need to be rewritten before retrieval?",
-      "searchQueries": [
-        "Why do follow-up questions need to be rewritten before retrieval?",
-        "conversational information retrieval follow-up question rewriting retrieval effectiveness",
-        "query rewriting context resolution conversational search coreference"
-      ],
-      "metrics": {
-        "vector": {
-          "hit": 1,
-          "precision": 0.3333333333333333,
-          "recall": 1,
-          "rr": 1,
-          "pages": [
-            "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#4"
-          ]
-        },
-        "keyword": {
-          "hit": 1,
-          "precision": 0.16666666666666666,
-          "recall": 1,
-          "rr": 1,
-          "pages": [
-            "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#2"
+            "rag-lecture-notes.pdf#1"
           ]
         },
         "hybrid": {
@@ -748,19 +690,76 @@
           "recall": 1,
           "rr": 0.5,
           "pages": [
-            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#3"
+          ]
+        }
+      },
+      "retrievalMs": 1791.6026999999958,
+      "generationMs": 1653.2053000000014,
+      "answer": "According to the lecture notes, when the sources do not contain the answer, the model should **say so instead of guessing** [2].\n\nThe notes explain that the prompt should explicitly instruct the model to do this, and describe this instruction as \"one of the most effective defences against hallucination in RAG systems\" [2].",
+      "answerSimilarity": 0.7067744378057275
+    },
+    {
+      "id": "RAG_Q13",
+      "question": "Why do follow-up questions need to be rewritten before retrieval?",
+      "searchQueries": [
+        "Why do follow-up questions need to be rewritten before retrieval?",
+        "query rewriting conversational search follow-up questions retrieval",
+        "coreference resolution query reformulation information retrieval"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "rr": 0.25,
+          "pages": [
             "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#5"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 0.3333333333333333,
+          "pages": [
             "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#6"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 0.3333333333333333,
+          "pages": [
+            "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#1",
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#1"
           ]
         }
       },
-      "retrievalMs": 1735.6804000000047,
-      "generationMs": 1345.7799999999988,
-      "answer": "Follow-up questions must be rewritten into standalone questions before retrieval because pronouns and context-dependent wording—such as “its” in “what about its variance?”—retrieve nothing useful on their own [2]. Rewriting makes the question self-contained so retrieval can find relevant chunks [2].",
-      "answerSimilarity": 0.8639869780696546
+      "retrievalMs": 1580.277399999999,
+      "generationMs": 1573.663999999997,
+      "answer": "Follow-up questions must be rewritten into standalone questions before retrieval because pronouns or context-dependent words like **“its”** do not provide useful search signal on their own—so the query “what about its variance?” would retrieve nothing useful [3].",
+      "answerSimilarity": 0.8095132019848139
     },
     {
       "id": "RAG_Q14",
@@ -768,7 +767,7 @@
       "searchQueries": [
         "How is Mean Reciprocal Rank defined?",
         "Mean Reciprocal Rank MRR definition formula",
-        "reciprocal rank information retrieval evaluation metric"
+        "reciprocal rank average information retrieval evaluation metric"
       ],
       "metrics": {
         "vector": {
@@ -778,10 +777,10 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#3"
           ]
         },
@@ -794,9 +793,9 @@
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#4",
+            "rag-lecture-notes.pdf#2",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#2"
+            "rag-lecture-notes.pdf#4"
           ]
         },
         "hybrid": {
@@ -806,18 +805,18 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#2"
+            "rag-lecture-notes.pdf#2",
+            "rag-lecture-notes.pdf#4"
           ]
         }
       },
-      "retrievalMs": 1328.0707000000039,
-      "generationMs": 1238.0383999999976,
-      "answer": "**Mean Reciprocal Rank (MRR)** averages $1/\\text{rank}$ of the first relevant result over all questions [1][2].\n\n$$\\text{MRR} = \\frac{1}{|Q|}\\sum_{q \\in Q} \\frac{1}{\\text{rank}_q}$$\n\nKey points:\n- It is a **retrieval metric**, computed over the top $k$ retrieved chunks, like the other common retrieval metrics (Precision@k, Recall@k, Hit rate@k) [2].\n- It **rewards systems that put a relevant chunk at the very top** of the ranking [1][2].\n- It is used because retrieval and generation are evaluated separately — a wrong answer can stem from either component [2].",
-      "answerSimilarity": 0.8355700337909082
+      "retrievalMs": 1335.5949000000037,
+      "generationMs": 1230.7607999999964,
+      "answer": "**Mean Reciprocal Rank (MRR)** is a retrieval metric computed over the top $k$ retrieved chunks [3]. It averages the reciprocal of the rank of the first relevant result across all questions [1][3]:\n\n$$\\text{MRR} = \\frac{1}{|Q|}\\sum_{q \\in Q} \\frac{1}{\\text{rank}_q}$$\n\nwhere $\\text{rank}_q$ is the position of the first relevant result for question $q$ [1][3].\n\nBecause it uses $1/\\text{rank}$, it rewards systems that place a relevant chunk at the very top of the ranking [1][3].",
+      "answerSimilarity": 0.6996883348735873
     },
     {
       "id": "RAG_Q15",
@@ -825,7 +824,7 @@
       "searchQueries": [
         "What is the difference between precision@k and recall@k?",
         "precision at k versus recall at k information retrieval evaluation",
-        "Precision@k Recall@k IR metrics definitions"
+        "precision@k recall@k definitions formulas top-k ranking"
       ],
       "metrics": {
         "vector": {
@@ -837,8 +836,8 @@
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#3"
           ]
         },
@@ -850,10 +849,10 @@
           "pages": [
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#3",
-            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#6"
+            "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#1"
           ]
         },
         "hybrid": {
@@ -871,18 +870,18 @@
           ]
         }
       },
-      "retrievalMs": 1671.0580999999947,
-      "generationMs": 1868.9723999999987,
-      "answer": "**Precision@k** and **Recall@k** differ in what they measure relative to the retrieved set versus the full set of relevant material:\n\n- **Precision@k** — the fraction of the *k retrieved chunks* that are relevant. It measures how \"clean\" the top-k results are [1].\n- **Recall@k** — the fraction of *all relevant pages* that appear among the top-k results. It measures how much of the available relevant material was actually retrieved [1].\n\nSo precision is computed over the retrieved items (denominator = $k$), while recall is computed over the relevant items (denominator = total relevant pages):\n\n$$\\text{Precision@}k = \\frac{\\text{relevant chunks among top } k}{k}, \\qquad \\text{Recall@}k = \\frac{\\text{relevant pages retrieved in top } k}{\\text{all relevant pages}}$$\n\nBoth are computed over the top $k$ retrieved chunks as part of evaluating retrieval separately from generation in a RAG system [1].",
-      "answerSimilarity": 0.8522030351207499
+      "retrievalMs": 1555.4579000000012,
+      "generationMs": 2310.1245999999956,
+      "answer": "Based on the lecture notes:\n\n- **Precision@k** measures how many of the **top $k$ retrieved chunks** are relevant: it is the fraction of the $k$ retrieved chunks that are relevant [1].\n- **Recall@k** measures how much of the **relevant material** was found: it is the fraction of **all relevant pages** that appear among the top $k$ results [1].\n\nSo, in short: precision@k focuses on the **relevance of what was retrieved**, while recall@k focuses on **coverage of all relevant material** [1].",
+      "answerSimilarity": 0.9179919640805108
     },
     {
       "id": "RAG_Q16",
       "question": "Which latency statistics are usually reported?",
       "searchQueries": [
         "Which latency statistics are usually reported?",
-        "latency metrics mean median percentiles p95 p99",
-        "network latency measurement reported statistics"
+        "latency metrics mean median percentiles p95 p99 tail latency",
+        "reported latency statistics benchmarking systems"
       ],
       "metrics": {
         "vector": {
@@ -893,9 +892,9 @@
           "pages": [
             "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#4",
             "rag-lecture-notes.pdf#3",
+            "rag-lecture-notes.pdf#5",
+            "rag-lecture-notes.pdf#1",
             "rag-lecture-notes.pdf#4"
           ]
         },
@@ -906,11 +905,11 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#6",
             "rag-lecture-notes.pdf#5",
-            "rag-lecture-notes.pdf#2"
+            "rag-lecture-notes.pdf#5"
           ]
         },
         "hybrid": {
@@ -920,18 +919,18 @@
           "rr": 1,
           "pages": [
             "rag-lecture-notes.pdf#6",
-            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#6",
+            "rag-lecture-notes.pdf#3",
             "rag-lecture-notes.pdf#5",
             "rag-lecture-notes.pdf#4",
-            "rag-lecture-notes.pdf#2"
+            "rag-lecture-notes.pdf#1"
           ]
         }
       },
-      "retrievalMs": 1388.298600000002,
-      "generationMs": 1276.9670000000042,
-      "answer": "The lecture notes state that latency is usually reported as the **median (p50)** and the **95th percentile (p95)** of the end-to-end response time [1]. This total is typically split into **retrieval time** and **generation time**, since generation usually dominates [1].\n\nRelated to perceived speed, the notes also add that answers are streamed token by token: streaming does not make generation faster, but it greatly reduces the perceived waiting time because the first words appear within a fraction of a second [4].",
-      "answerSimilarity": 0.7832017760678317
+      "retrievalMs": 1169.2029000000039,
+      "generationMs": 1375.4067000000068,
+      "answer": "The documents report latency as the **median (p50)** and the **95th percentile (p95)** of the end-to-end response time [1]. These are usually split into **retrieval time** and **generation time**, since generation typically dominates [1].",
+      "answerSimilarity": 0.876308850580411
     }
   ]
 }

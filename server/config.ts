@@ -5,6 +5,7 @@
  */
 
 export type Provider = "gemini" | "deepseek";
+export type EmbedProvider = "browser" | "gemini";
 
 const env = (name: string): string | undefined => {
   const value = process.env[name]?.trim();
@@ -17,6 +18,16 @@ export const config = {
   },
   get deepseekApiKey() {
     return env("DEEPSEEK_API_KEY");
+  },
+  /**
+   * Where document embeddings are computed: "browser" (default) runs a small
+   * open-source model on the visitor's device; "gemini" uses the Gemini API.
+   */
+  get embedProvider(): EmbedProvider {
+    return env("EMBEDDING_PROVIDER")?.toLowerCase() === "gemini" ? "gemini" : "browser";
+  },
+  get localEmbedModel() {
+    return env("LOCAL_EMBED_MODEL") ?? "Xenova/bge-small-en-v1.5";
   },
   get embedModel() {
     return env("GEMINI_EMBED_MODEL") ?? "gemini-embedding-2";

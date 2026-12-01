@@ -25,7 +25,7 @@ const FEATURES = [
   {
     icon: ShieldIcon,
     title: "Private by design",
-    text: "Your PDFs and their index stay in your browser. Nothing is stored on a server.",
+    text: "PDFs are indexed by an AI model running on your device. Nothing is stored on a server.",
   },
 ];
 

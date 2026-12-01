@@ -8,6 +8,7 @@ export const REPO_URL = "https://github.com/vkmest/scholar-rag";
 interface Props {
   documents: DocumentMeta[];
   health: HealthResponse | null;
+  embedderLabel: string;
   onUpload: (files: File[]) => void;
   onRemove: (id: string) => void;
   onToggle: (id: string) => void;
@@ -104,7 +105,7 @@ function DocumentRow({
   );
 }
 
-export default function Sidebar({ documents, health, onUpload, onRemove, onToggle, onRetry, onClearAll, onClose }: Props) {
+export default function Sidebar({ documents, health, embedderLabel, onUpload, onRemove, onToggle, onRetry, onClearAll, onClose }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const ready = documents.filter((d) => d.status === "ready");
   const pages = ready.reduce((sum, d) => sum + d.pageCount, 0);
@@ -183,7 +184,7 @@ export default function Sidebar({ documents, health, onUpload, onRemove, onToggl
               {health.chatModel}
             </span>
             <span className="rounded-md bg-raised px-1.5 py-0.5 font-mono text-[10px] text-muted" title="Embedding model">
-              {health.embedModel}
+              {embedderLabel}
             </span>
           </div>
         )}

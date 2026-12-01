@@ -41,7 +41,7 @@ export default function App() {
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const { toasts, notify, dismiss } = useToasts();
   const library = useLibrary(notify);
-  const chat = useChat(library.searchable);
+  const chat = useChat(library.searchable, library.embedder);
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
@@ -136,6 +136,7 @@ export default function App() {
     <Sidebar
       documents={library.documents}
       health={library.health}
+      embedderLabel={library.embedder.label}
       onUpload={library.upload}
       onRemove={library.remove}
       onToggle={library.toggle}

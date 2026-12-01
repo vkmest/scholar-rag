@@ -4,6 +4,7 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { CITE_HREF_PREFIX, linkCitations } from "../rag/citations";
+import { normalizeMath } from "../rag/markdown";
 import type { ChatMessage } from "../types";
 import { BookIcon, CheckIcon, CopyIcon, RefreshIcon, Spinner } from "./icons";
 
@@ -49,7 +50,7 @@ function MessageBubble({ message, isSelected, canRetry, onCite, onRetry }: Props
   const [copied, setCopied] = useState(false);
   const sources = message.sources ?? [];
   const content = useMemo(
-    () => linkCitations(message.content, new Set(sources.map((s) => s.n))),
+    () => linkCitations(normalizeMath(message.content), new Set(sources.map((s) => s.n))),
     [message.content, sources],
   );
 

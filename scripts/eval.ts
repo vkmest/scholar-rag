@@ -6,13 +6,16 @@
  *   npm run eval                                  # sample benchmark, retrieval + answers
  *   npm run eval -- --no-answers                  # retrieval metrics only (cheap)
  *   npm run eval -- --benchmark evaluation/benchmarks/benchmark-AMRC.json --docs path/to/pdfs
+ *   npm run eval -- --embedder gemini              # Gemini API embeddings instead of the local model
+ *   npm run eval -- --embedder Xenova/multilingual-e5-small
  *
  * Metrics (k = number of passages given to the LLM):
  *   Hit@k       share of questions with at least one relevant passage in the top k
  *   Precision@k share of the top-k passages that come from a referenced page
  *   Recall@k    share of referenced pages that appear in the top k
  *   MRR         mean of 1 / rank of the first relevant passage
- *   Answer sim. cosine similarity between generated and reference answer embeddings
+ *   Answer sim. cosine similarity between generated and reference answers, always measured
+ *               with the default local model so runs with different embedders stay comparable
  */
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -25,9 +28,10 @@ import { answerStream, rewriteQuery } from "../server/handlers";
 import { parseRateLimit, upstreamStatus } from "../server/http";
 import { RatePacer } from "../src/services/ratePacer";
 import { chunkDocument } from "../src/rag/chunker";
-import { dot, l2normalize, retrieve, type RetrievalMode } from "../src/rag/retrieval";
+import { DEFAULT_RETRIEVAL_OPTIONS, dot, l2normalize, retrieve, type RetrievalOptions } from "../src/rag/retrieval";
 import type { EmbeddedChunk, Source } from "../src/types";
 import { readPdfFile } from "./lib/node-pdf";
+import { DEFAULT_LOCAL_MODEL, loadLocalEmbedder } from "../src/rag/localModels";
 
 interface BenchmarkItem {
   id: string;
@@ -44,11 +48,25 @@ const { values: args } = parseArgs({
     "no-answers": { type: "boolean", default: false },
     "no-rewrite": { type: "boolean", default: false },
     delay: { type: "string", default: "0" },
+    embedder: { type: "string" },
+    /** Extra hybrid variants with these BM25 weights, e.g. --weights 0.25,0.5 */
+    weights: { type: "string", default: "" },
   },
 });
 
 const K = Number(args.k);
-const MODES: RetrievalMode[] = ["vector", "keyword", "hybrid"];
+/** Retrieval strategies to compare. "hybrid" uses the app's default settings. */
+const STRATEGIES: { name: string; options: Partial<RetrievalOptions> }[] = [
+  { name: "vector", options: { mode: "vector" } },
+  { name: "keyword", options: { mode: "keyword" } },
+  { name: "hybrid", options: { mode: "hybrid" } },
+  ...args.weights!
+    .split(",")
+    .filter(Boolean)
+    .map((w) => ({ name: `hybrid (BM25 weight ${w})`, options: { mode: "hybrid" as const, keywordWeight: Number(w) } })),
+];
+const MODES = STRATEGIES.map((s) => s.name);
+type RetrievalMode = string;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Retries a call on provider rate limits, waiting as long as the provider asks. */
@@ -83,6 +101,25 @@ const pacedEmbed = async (texts: string[], kind: "document" | "query", titles?: 
   return out;
 };
 
+// ---- embedder: a local ONNX model (default, same as the web app) or the Gemini API ----
+
+const embedderId = args.embedder ?? (config.embedProvider === "gemini" ? "gemini" : config.localEmbedModel);
+type EmbedFn = (texts: string[], kind: "document" | "query", titles?: string[]) => Promise<number[][]>;
+
+const localEmbed = async (modelId: string): Promise<EmbedFn> => {
+  const model = await loadLocalEmbedder(modelId, { device: "cpu" });
+  return async (texts, kind) => {
+    const out: number[][] = [];
+    for (let i = 0; i < texts.length; i += 32) out.push(...(await model.embed(texts.slice(i, i + 32), kind)));
+    return out;
+  };
+};
+
+const embedder: EmbedFn = embedderId === "gemini" ? pacedEmbed : await localEmbed(embedderId);
+const embedderLabel = embedderId === "gemini" ? `${config.embedModel} (Gemini API)` : `${embedderId} (local)`;
+/** Fixed model for answer similarity, so results are comparable across embedders. */
+const similarityEmbed: EmbedFn = embedderId === DEFAULT_LOCAL_MODEL ? embedder : await localEmbed(DEFAULT_LOCAL_MODEL);
+
 // ---- page reference helpers --------------------------------------------------
 
 const parsePages = (pages: string): [number, number][] =>
@@ -115,7 +152,7 @@ const indexDocument = async (file: string): Promise<EmbeddedChunk[]> => {
   const pages = await readPdfFile(file);
   const chunks = chunkDocument(name, name, pages);
   const hash = createHash("sha256")
-    .update(config.embedModel + config.embedDims + chunks.map((c) => c.text).join("\u0000"))
+    .update(embedderLabel + chunks.map((c) => c.text).join("\u0000"))
     .digest("hex")
     .slice(0, 16);
   const cacheFile = path.join(CACHE_DIR, `${name}.${hash}.json`);
@@ -127,11 +164,13 @@ const indexDocument = async (file: string): Promise<EmbeddedChunk[]> => {
   } else {
     console.log(`  ${name}: ${pages.length} pages, ${chunks.length} chunks, embedding…`);
     const title = name.replace(/\.pdf$/i, "");
-    vectors = await pacedEmbed(chunks.map((c) => c.text), "document", chunks.map(() => title));
+    const t0 = performance.now();
+    vectors = await embedder(chunks.map((c) => c.text), "document", chunks.map(() => title));
+    console.log(`  embedded in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
     await mkdir(CACHE_DIR, { recursive: true });
     await writeFile(cacheFile, JSON.stringify(vectors));
   }
-  return chunks.map((c, i) => ({ ...c, embedding: l2normalize(vectors[i]!), embeddingModel: config.embedModel }));
+  return chunks.map((c, i) => ({ ...c, embedding: l2normalize(vectors[i]!), embeddingModel: embedderLabel }));
 };
 
 // ---- main ----------------------------------------------------------------------
@@ -147,7 +186,7 @@ const benchmark: BenchmarkItem[] = JSON.parse(await readFile(args.benchmark!, "u
 const docNames = [...new Set(benchmark.flatMap((b) => b.references.map((r) => r.document)))];
 
 console.log(`\nBenchmark: ${args.benchmark} (${benchmark.length} questions)`);
-console.log(`Embeddings: ${config.embedModel} · Answers: ${config.chatModel} · k=${K}\n`);
+console.log(`Embeddings: ${embedderLabel} · Answers: ${config.chatModel} · k=${K}\n`);
 console.log("Indexing documents");
 
 const chunks: EmbeddedChunk[] = [];
@@ -178,12 +217,12 @@ for (const item of benchmark) {
   const { searchQueries } = args["no-rewrite"]
     ? { searchQueries: [item.question] }
     : await withRetry(() => rewriteQuery(item.question, []), "rewrite");
-  const queryVectors = (await pacedEmbed(searchQueries, "query")).map(l2normalize);
+  const queryVectors = (await embedder(searchQueries, "query")).map(l2normalize);
 
   const metrics = {} as Row["metrics"];
   let hybridSources: Source[] = [];
-  for (const mode of MODES) {
-    const { sources } = retrieve(searchQueries, queryVectors, chunks, { mode, topK: K });
+  for (const { name: mode, options } of STRATEGIES) {
+    const { sources } = retrieve(searchQueries, queryVectors, chunks, { ...options, topK: K });
     if (mode === "hybrid") hybridSources = sources;
     const relevantFlags = sources.map((s) => isRelevant(s, item));
     const firstRelevant = relevantFlags.indexOf(true);
@@ -210,7 +249,7 @@ for (const item of benchmark) {
     }, "answer");
     row.generationMs = performance.now() - t1;
     row.answer = answer;
-    const [a, b] = await pacedEmbed([answer, item.answer], "query");
+    const [a, b] = await similarityEmbed([answer, item.answer], "document");
     row.answerSimilarity = dot(l2normalize(a!), l2normalize(b!));
   }
 
@@ -242,8 +281,8 @@ const totals = rows.map((r) => r.retrievalMs + (r.generationMs ?? 0));
 
 let md = `# Evaluation: ${path.basename(args.benchmark!)}\n\n`;
 md += `- Date: ${new Date().toISOString().slice(0, 10)}\n- Questions: ${rows.length}\n`;
-md += `- Embeddings: \`${config.embedModel}\` (${config.embedDims} dims) · Answers: \`${config.chatModel}\`\n`;
-md += `- Top-k: ${K} · Query rewriting: ${args["no-rewrite"] ? "off" : "on"}\n\n`;
+md += `- Embeddings: \`${embedderLabel}\` · Answers: \`${config.chatModel}\`\n`;
+md += `- Top-k: ${K} · Query rewriting: ${args["no-rewrite"] ? "off" : "on"} · default BM25 weight: ${DEFAULT_RETRIEVAL_OPTIONS.keywordWeight}\n\n`;
 md += `## Retrieval\n\n| Strategy | Hit@${K} | Precision@${K} | Recall@${K} | MRR |\n|---|---|---|---|---|\n`;
 for (const mode of MODES) {
   const s = summary[mode];
@@ -257,7 +296,7 @@ if (sims.length) {
 
 const outDir = "evaluation/results";
 await mkdir(outDir, { recursive: true });
-const base = path.basename(args.benchmark!, ".json");
+const base = `${path.basename(args.benchmark!, ".json")}.${embedderId.replace(/[^a-z0-9.-]+/gi, "_")}`;
 await writeFile(path.join(outDir, `${base}.json`), JSON.stringify({ summary, rows }, null, 2));
 await writeFile(path.join(outDir, `${base}.md`), md);
 

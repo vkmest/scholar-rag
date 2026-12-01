@@ -1,0 +1,564 @@
+{
+  "summary": {
+    "vector": {
+      "hitRate": 0.8,
+      "precision": 0.21666666666666665,
+      "recall": 0.75,
+      "mrr": 0.67
+    },
+    "keyword": {
+      "hitRate": 0.9,
+      "precision": 0.21666666666666665,
+      "recall": 0.85,
+      "mrr": 0.6916666666666667
+    },
+    "hybrid": {
+      "hitRate": 1,
+      "precision": 0.2666666666666666,
+      "recall": 0.95,
+      "mrr": 0.7666666666666667
+    }
+  },
+  "rows": [
+    {
+      "id": "AMRC_Q1",
+      "question": "What is the goal of a regression model?",
+      "searchQueries": [
+        "What is the goal of a regression model?",
+        "regression model objective predict continuous target variable",
+        "regression minimize loss function conditional expectation"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 0,
+          "precision": 0,
+          "recall": 0,
+          "rr": 0,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#9",
+            "AMRC.pdf#8",
+            "AMRC.pdf#41",
+            "AMRC.pdf#99",
+            "AMRC.pdf#9"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 0.5,
+          "pages": [
+            "AMRC.pdf#85",
+            "AMRC.pdf#7",
+            "AMRC.pdf#25",
+            "AMRC.pdf#17",
+            "AMRC.pdf#85",
+            "AMRC.pdf#8"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 0.5,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#7",
+            "AMRC.pdf#66",
+            "AMRC.pdf#27",
+            "AMRC.pdf#32",
+            "AMRC.pdf#41"
+          ]
+        }
+      },
+      "retrievalMs": 1235.0737999999983
+    },
+    {
+      "id": "AMRC_Q2",
+      "question": "What are input variables called in a regression model?",
+      "searchQueries": [
+        "What are input variables called in a regression model?",
+        "regression model independent variables predictors explanatory variables",
+        "input variables regression terminology regressors features"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#7",
+            "AMRC.pdf#41",
+            "AMRC.pdf#24",
+            "AMRC.pdf#23",
+            "AMRC.pdf#3",
+            "AMRC.pdf#8"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#7",
+            "AMRC.pdf#10",
+            "AMRC.pdf#7",
+            "AMRC.pdf#85",
+            "AMRC.pdf#4",
+            "AMRC.pdf#52"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#7",
+            "AMRC.pdf#85",
+            "AMRC.pdf#3",
+            "AMRC.pdf#24",
+            "AMRC.pdf#7",
+            "AMRC.pdf#10"
+          ]
+        }
+      },
+      "retrievalMs": 1314.0020000000004
+    },
+    {
+      "id": "AMRC_Q3",
+      "question": "What is the general form of a regression model?",
+      "searchQueries": [
+        "What is the general form of a regression model?",
+        "general regression model equation dependent variable independent variables",
+        "regression model specification mathematical form"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#7",
+            "AMRC.pdf#85",
+            "AMRC.pdf#8",
+            "AMRC.pdf#92",
+            "AMRC.pdf#8",
+            "AMRC.pdf#85"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#7",
+            "AMRC.pdf#92",
+            "AMRC.pdf#7",
+            "AMRC.pdf#59",
+            "AMRC.pdf#72",
+            "AMRC.pdf#86"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#7",
+            "AMRC.pdf#92",
+            "AMRC.pdf#85",
+            "AMRC.pdf#8",
+            "AMRC.pdf#25",
+            "AMRC.pdf#7"
+          ]
+        }
+      },
+      "retrievalMs": 1085.6200999999928
+    },
+    {
+      "id": "AMRC_Q4",
+      "question": "What problem does Ridge regression address?",
+      "searchQueries": [
+        "What problem does Ridge regression address?",
+        "Ridge regression multicollinearity regularization L2 penalty",
+        "ridge regression overfitting ill-posed least squares"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#27",
+            "AMRC.pdf#29",
+            "AMRC.pdf#28",
+            "AMRC.pdf#27",
+            "AMRC.pdf#31",
+            "AMRC.pdf#30"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 0.5,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#27",
+            "AMRC.pdf#28",
+            "AMRC.pdf#29",
+            "AMRC.pdf#30",
+            "AMRC.pdf#29",
+            "AMRC.pdf#47"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 0.5,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#27",
+            "AMRC.pdf#29",
+            "AMRC.pdf#28",
+            "AMRC.pdf#27",
+            "AMRC.pdf#31",
+            "AMRC.pdf#30"
+          ]
+        }
+      },
+      "retrievalMs": 1174.042300000001
+    },
+    {
+      "id": "AMRC_Q5",
+      "question": "What is the formula of a linear regression model?",
+      "searchQueries": [
+        "What is the formula of a linear regression model?",
+        "linear regression hypothesis equation y = X beta + epsilon",
+        "linear regression model specification least squares equation"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "rr": 0.2,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#8",
+            "AMRC.pdf#32",
+            "AMRC.pdf#9",
+            "AMRC.pdf#7",
+            "AMRC.pdf#7"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 0.16666666666666666,
+          "pages": [
+            "AMRC.pdf#25",
+            "AMRC.pdf#8",
+            "AMRC.pdf#3",
+            "AMRC.pdf#3",
+            "AMRC.pdf#70",
+            "AMRC.pdf#7"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "rr": 0.5,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#7",
+            "AMRC.pdf#7",
+            "AMRC.pdf#32",
+            "AMRC.pdf#8",
+            "AMRC.pdf#25"
+          ]
+        }
+      },
+      "retrievalMs": 1420.293399999995
+    },
+    {
+      "id": "AMRC_Q6",
+      "question": "What do the coefficients β represent?",
+      "searchQueries": [
+        "What do the coefficients β represent?",
+        "beta coefficients regression interpretation",
+        "linear model coefficient meaning slope parameter"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 0,
+          "precision": 0,
+          "recall": 0,
+          "rr": 0,
+          "pages": [
+            "AMRC.pdf#32",
+            "AMRC.pdf#33",
+            "AMRC.pdf#32",
+            "AMRC.pdf#33",
+            "AMRC.pdf#9",
+            "AMRC.pdf#46"
+          ]
+        },
+        "keyword": {
+          "hit": 0,
+          "precision": 0,
+          "recall": 0,
+          "rr": 0,
+          "pages": [
+            "AMRC.pdf#32",
+            "AMRC.pdf#23",
+            "AMRC.pdf#33",
+            "AMRC.pdf#3",
+            "AMRC.pdf#27",
+            "AMRC.pdf#25"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 0.16666666666666666,
+          "pages": [
+            "AMRC.pdf#33",
+            "AMRC.pdf#32",
+            "AMRC.pdf#32",
+            "AMRC.pdf#9",
+            "AMRC.pdf#46",
+            "AMRC.pdf#7"
+          ]
+        }
+      },
+      "retrievalMs": 2077.1861999999965
+    },
+    {
+      "id": "AMRC_Q7",
+      "question": "What are residuals in linear regression?",
+      "searchQueries": [
+        "What are residuals in linear regression?",
+        "linear regression residual definition observed value minus predicted value",
+        "regression residuals error term difference"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#9",
+            "AMRC.pdf#78",
+            "AMRC.pdf#41",
+            "AMRC.pdf#34",
+            "AMRC.pdf#42"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#9",
+            "AMRC.pdf#78",
+            "AMRC.pdf#11",
+            "AMRC.pdf#7",
+            "AMRC.pdf#17"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#9",
+            "AMRC.pdf#78",
+            "AMRC.pdf#7",
+            "AMRC.pdf#42",
+            "AMRC.pdf#42"
+          ]
+        }
+      },
+      "retrievalMs": 1557.9366999999984
+    },
+    {
+      "id": "AMRC_Q8",
+      "question": "What estimation method is commonly used for linear regression?",
+      "searchQueries": [
+        "What estimation method is commonly used for linear regression?",
+        "ordinary least squares OLS linear regression estimation",
+        "maximum likelihood estimation linear regression parameters"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.5,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#8",
+            "AMRC.pdf#10",
+            "AMRC.pdf#23",
+            "AMRC.pdf#9",
+            "AMRC.pdf#32"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.5,
+          "recall": 1,
+          "rr": 0.25,
+          "pages": [
+            "AMRC.pdf#32",
+            "AMRC.pdf#4",
+            "AMRC.pdf#3",
+            "AMRC.pdf#8",
+            "AMRC.pdf#9",
+            "AMRC.pdf#8"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.5,
+          "recall": 1,
+          "rr": 0.5,
+          "pages": [
+            "AMRC.pdf#32",
+            "AMRC.pdf#8",
+            "AMRC.pdf#8",
+            "AMRC.pdf#9",
+            "AMRC.pdf#3",
+            "AMRC.pdf#4"
+          ]
+        }
+      },
+      "retrievalMs": 1274.4423000000024
+    },
+    {
+      "id": "AMRC_Q9",
+      "question": "What does the Least Squares method minimize?",
+      "searchQueries": [
+        "What does the Least Squares method minimize?",
+        "least squares minimize sum of squared residuals",
+        "ordinary least squares objective function residual sum of squares"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "rr": 0.5,
+          "pages": [
+            "AMRC.pdf#78",
+            "AMRC.pdf#9",
+            "AMRC.pdf#92",
+            "AMRC.pdf#30",
+            "AMRC.pdf#16",
+            "AMRC.pdf#9"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#9",
+            "AMRC.pdf#30",
+            "AMRC.pdf#30",
+            "AMRC.pdf#86",
+            "AMRC.pdf#11",
+            "AMRC.pdf#74"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#9",
+            "AMRC.pdf#30",
+            "AMRC.pdf#30",
+            "AMRC.pdf#86",
+            "AMRC.pdf#16",
+            "AMRC.pdf#92"
+          ]
+        }
+      },
+      "retrievalMs": 951.2978000000003
+    },
+    {
+      "id": "AMRC_Q10",
+      "question": "What is the matrix form of the linear regression model?",
+      "searchQueries": [
+        "What is the matrix form of the linear regression model?",
+        "linear regression model matrix notation X beta epsilon",
+        "multiple linear regression design matrix formulation"
+      ],
+      "metrics": {
+        "vector": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#52",
+            "AMRC.pdf#52",
+            "AMRC.pdf#32",
+            "AMRC.pdf#10",
+            "AMRC.pdf#28"
+          ]
+        },
+        "keyword": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#52",
+            "AMRC.pdf#4",
+            "AMRC.pdf#52",
+            "AMRC.pdf#32",
+            "AMRC.pdf#4"
+          ]
+        },
+        "hybrid": {
+          "hit": 1,
+          "precision": 0.16666666666666666,
+          "recall": 1,
+          "rr": 1,
+          "pages": [
+            "AMRC.pdf#8",
+            "AMRC.pdf#52",
+            "AMRC.pdf#52",
+            "AMRC.pdf#32",
+            "AMRC.pdf#28",
+            "AMRC.pdf#7"
+          ]
+        }
+      },
+      "retrievalMs": 1597.9121000000014
+    }
+  ]
+}
