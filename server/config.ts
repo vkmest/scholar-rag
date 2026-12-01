@@ -28,7 +28,7 @@ export const config = {
     return env("GEMINI_CHAT_MODEL") ?? "gemini-3.5-flash-lite";
   },
   get deepseekModel() {
-    return env("DEEPSEEK_MODEL") ?? "deepseek-v4-flash";
+    return env("DEEPSEEK_MODEL") ?? "deepseek-flash";
   },
   get deepseekBaseUrl() {
     return env("DEEPSEEK_BASE_URL") ?? "https://api.deepseek.com";

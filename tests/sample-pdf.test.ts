@@ -15,3 +15,11 @@ describe("sample PDF ingestion (end-to-end, no network)", () => {
     expect(rrf?.page).toBe(4);
   });
 });
+
+describe("sample PDF cleanup", () => {
+  it("drops the running footer from every chunk", async () => {
+    const pages = await readPdfFile("public/samples/rag-lecture-notes.pdf");
+    const chunks = chunkDocument("sample", "rag-lecture-notes.pdf", pages);
+    for (const c of chunks) expect(c.text).not.toMatch(/Lecture Notes\s+Page \d/);
+  });
+});

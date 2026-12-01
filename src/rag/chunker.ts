@@ -113,6 +113,33 @@ export const chunkPage = (text: string, options: ChunkOptions = DEFAULT_CHUNK_OP
   return chunks.filter((c) => letterCount(c) >= options.minLetters);
 };
 
+const lineKey = (line: string) => line.toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, " ").trim();
+
+/**
+ * Removes running headers/footers: short lines that repeat on at least half of
+ * the pages (digits are ignored, so "Page 3" and "Page 4" count as the same line).
+ * They add noise to every chunk and confuse both embeddings and BM25.
+ */
+export const stripRepeatedLines = (pages: PageText[]): PageText[] => {
+  if (pages.length < 3) return pages;
+  const counts = new Map<string, number>();
+  for (const { text } of pages) {
+    for (const key of new Set(text.split("\n").map(lineKey))) {
+      if (key.length > 2 && key.length <= 120) counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  const threshold = Math.max(3, Math.ceil(pages.length * 0.5));
+  const repeated = new Set([...counts].filter(([, n]) => n >= threshold).map(([key]) => key));
+  if (!repeated.size) return pages;
+  return pages.map((p) => ({
+    ...p,
+    text: p.text
+      .split("\n")
+      .filter((line) => !repeated.has(lineKey(line)))
+      .join("\n"),
+  }));
+};
+
 /** Chunks every page of a document and assigns stable ids. */
 export const chunkDocument = (
   documentId: string,
@@ -121,7 +148,7 @@ export const chunkDocument = (
   options: ChunkOptions = DEFAULT_CHUNK_OPTIONS,
 ): Chunk[] => {
   const chunks: Chunk[] = [];
-  for (const { page, text } of pages) {
+  for (const { page, text } of stripRepeatedLines(pages)) {
     for (const piece of chunkPage(text, options)) {
       const index = chunks.length;
       chunks.push({ id: `${documentId}#${index}`, documentId, documentName, page, index, text: piece });

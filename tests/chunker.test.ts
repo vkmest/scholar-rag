@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunkDocument, chunkPage, cleanPdfText, splitSentences } from "../src/rag/chunker";
+import { chunkDocument, chunkPage, cleanPdfText, splitSentences, stripRepeatedLines } from "../src/rag/chunker";
 
 const sentence = (i: number) => `This is sentence number ${i} about retrieval augmented generation and chunking.`;
 
@@ -58,6 +58,25 @@ describe("chunkPage", () => {
 
   it("drops noise like lone page numbers", () => {
     expect(chunkPage("  12  ")).toEqual([]);
+  });
+});
+
+describe("stripRepeatedLines", () => {
+  it("removes running headers/footers that repeat across pages, ignoring page numbers", () => {
+    const pages = [1, 2, 3, 4].map((n) => ({
+      page: n,
+      text: `Course Notes  Page ${n}\nUnique content of page ${n} about topic ${"abcd"[n - 1]}.\n`,
+    }));
+    const cleaned = stripRepeatedLines(pages);
+    for (const p of cleaned) {
+      expect(p.text).not.toContain("Course Notes");
+      expect(p.text).toContain(`Unique content of page ${p.page}`);
+    }
+  });
+
+  it("leaves short documents untouched", () => {
+    const pages = [{ page: 1, text: "Header\nA" }, { page: 2, text: "Header\nB" }];
+    expect(stripRepeatedLines(pages)).toEqual(pages);
   });
 });
 

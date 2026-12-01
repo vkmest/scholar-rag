@@ -1,8 +1,52 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
 @plugin "@tailwindcss/typography";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic color tokens: components use bg-surface, text-muted, border-line, ...
+   and the light/dark values are swapped here in one place. */
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+}
+
+:root {
+  --canvas: #f7f7fb;
+  --surface: #ffffff;
+  --raised: #f1f2f7;
+  --line: #e4e6ef;
+  --ink: #12141c;
+  --muted: #5d6275;
+  --faint: #9398a8;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgb(79 70 229 / 0.09);
+  --accent-ink: #4338ca;
+}
+
+.dark {
+  --canvas: #0a0b10;
+  --surface: #111319;
+  --raised: #181b24;
+  --line: #242836;
+  --ink: #e8e9ef;
+  --muted: #9a9fb2;
+  --faint: #626779;
+  --accent: #6366f1;
+  --accent-hover: #7c7ff5;
+  --accent-soft: rgb(99 102 241 / 0.16);
+  --accent-ink: #aeb1ff;
 }
 
 html,
@@ -11,14 +55,58 @@ body,
   height: 100%;
 }
 
-/* Thin, unobtrusive scrollbars */
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(51 65 85) transparent;
+  scrollbar-color: var(--line) transparent;
 }
 
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;
+}
+
+/* Blinking caret at the end of a streaming answer */
+.streaming-caret > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: caret 1s steps(2) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.25s ease-out both;
+}
+
+mark {
+  background: rgb(250 204 21 / 0.35);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
 }

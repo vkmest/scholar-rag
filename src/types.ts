@@ -14,6 +14,12 @@ export interface DocumentMeta {
   status: DocumentStatus;
   /** Progress message while processing, error message on failure. */
   statusText?: string;
+  /** Processing progress from 0 to 1. */
+  progress?: number;
+  /** Whether the document is included in searches (default: true). */
+  enabled?: boolean;
+  /** Version of the ingestion pipeline that indexed this document. */
+  indexVersion?: number;
 }
 
 /** Plain text of a single PDF page. */

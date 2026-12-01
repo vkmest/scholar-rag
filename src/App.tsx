@@ -1,313 +1,318 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ChatPanel from "./components/ChatPanel";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Composer, { type ComposerHandle } from "./components/Composer";
+import MessageBubble from "./components/MessageBubble";
 import Sidebar from "./components/Sidebar";
 import SourcePanel from "./components/SourcePanel";
-import { ApiError, fetchHealth } from "./services/api";
-import { MAX_FILE_BYTES, askQuestion, ingestPdf, toHistory } from "./services/pipeline";
-import { storage } from "./services/storage";
-import type { ChatMessage, DocumentMeta, EmbeddedChunk, HealthResponse } from "./types";
+import Welcome from "./components/Welcome";
+import { MenuIcon, MoonIcon, PanelRightIcon, PlusIcon, SunIcon, UploadIcon, XIcon } from "./components/icons";
+import { useChat } from "./hooks/useChat";
+import { SAMPLE_NAME, useLibrary } from "./hooks/useLibrary";
+import { useMediaQuery } from "./hooks/useMediaQuery";
+import { useTheme } from "./hooks/useTheme";
 
-const SAMPLE_URL = "/samples/rag-lecture-notes.pdf";
-const SAMPLE_NAME = "rag-lecture-notes.pdf";
 const SAMPLE_QUESTIONS = [
   "What problem does retrieval-augmented generation solve?",
-  "Why do chunks overlap?",
+  "Why do chunks overlap, and by how much?",
   "How does Reciprocal Rank Fusion combine rankings?",
   "What is the difference between precision@k and MRR?",
 ];
-const GENERIC_QUESTIONS = ["Summarize the main ideas of my documents.", "What are the key definitions introduced?"];
+const GENERIC_QUESTIONS = [
+  "Summarize the main ideas in a few bullet points.",
+  "What are the key definitions introduced?",
+  "Which formulas are the most important?",
+  "What would be good exam questions on this material?",
+];
 
-const newId = () => crypto.randomUUID();
-
-const errorText = (err: unknown) =>
-  err instanceof ApiError || err instanceof Error ? err.message : "Something went wrong. Please try again.";
+/** Small toast notifications (errors, skipped files). */
+function useToasts() {
+  const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
+  const notify = useCallback((text: string) => {
+    const id = Date.now() + Math.random();
+    setToasts((t) => [...t.slice(-2), { id, text }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6000);
+  }, []);
+  const dismiss = (id: number) => setToasts((t) => t.filter((x) => x.id !== id));
+  return { toasts, notify, dismiss };
+}
 
 export default function App() {
-  const [documents, setDocuments] = useState<DocumentMeta[]>([]);
-  const [chunks, setChunks] = useState<EmbeddedChunk[]>([]);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [isIngesting, setIsIngesting] = useState(false);
-  const [isBusy, setIsBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { theme, toggle: toggleTheme } = useTheme();
+  const isWide = useMediaQuery("(min-width: 1280px)");
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const { toasts, notify, dismiss } = useToasts();
+  const library = useLibrary(notify);
+  const chat = useChat(library.searchable);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   const [selection, setSelection] = useState<{ messageId: string; n: number | null } | null>(null);
-  const [mobileSourcesOpen, setMobileSourcesOpen] = useState(false);
-  const ingestQueue = useRef(Promise.resolve());
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<ComposerHandle>(null);
 
-  // ---- state helpers -------------------------------------------------------
+  const { messages } = chat;
+  const lastContent = messages[messages.length - 1]?.content;
+  const hasDocuments = library.documents.length > 0;
+  const canAsk = library.searchable.length > 0;
 
-  const updateDocument = useCallback((id: string, patch: Partial<DocumentMeta>) => {
-    setDocuments((docs) =>
-      docs.map((d) => {
-        if (d.id !== id) return d;
-        const next = { ...d, ...patch };
-        void storage.putDocument(next);
-        return next;
-      }),
-    );
-  }, []);
-
-  const updateMessage = useCallback((id: string, patch: Partial<ChatMessage>, persist = false) => {
-    setMessages((msgs) =>
-      msgs.map((m) => {
-        if (m.id !== id) return m;
-        const next = { ...m, ...patch };
-        if (persist) void storage.putMessage(next);
-        return next;
-      }),
-    );
-  }, []);
-
-  // ---- ingestion -------------------------------------------------------------
-
-  /** Processes one document (new upload or re-index). Runs one at a time to respect API rate limits. */
-  const processDocument = useCallback(
-    (doc: DocumentMeta, data: ArrayBuffer) => {
-      const run = async () => {
-        setIsIngesting(true);
-        updateDocument(doc.id, { status: "processing", statusText: "Queued…" });
-        try {
-          const result = await ingestPdf(doc, data, { onStatus: (statusText) => updateDocument(doc.id, { statusText }) });
-          await storage.replaceChunks(doc.id, result.chunks);
-          setChunks((all) => [...all.filter((c) => c.documentId !== doc.id), ...result.chunks]);
-          updateDocument(doc.id, {
-            status: "ready",
-            statusText: undefined,
-            pageCount: result.pageCount,
-            chunkCount: result.chunks.length,
-          });
-        } catch (err) {
-          updateDocument(doc.id, { status: "error", statusText: errorText(err) });
-        } finally {
-          setIsIngesting(false);
-        }
-      };
-      ingestQueue.current = ingestQueue.current.then(run, run);
-      return ingestQueue.current;
-    },
-    [updateDocument],
-  );
-
-  const handleUpload = useCallback(
-    async (files: File[]) => {
-      setNotice(null);
-      const skipped: string[] = [];
-      for (const file of files) {
-        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-        if (!isPdf) {
-          skipped.push(`${file.name} (not a PDF)`);
-          continue;
-        }
-        if (file.size > MAX_FILE_BYTES) {
-          skipped.push(`${file.name} (larger than 25 MB)`);
-          continue;
-        }
-        if (documents.some((d) => d.name === file.name && d.sizeBytes === file.size)) {
-          skipped.push(`${file.name} (already added)`);
-          continue;
-        }
-        const doc: DocumentMeta = {
-          id: newId(),
-          name: file.name,
-          pageCount: 0,
-          chunkCount: 0,
-          sizeBytes: file.size,
-          addedAt: Date.now(),
-          status: "processing",
-          statusText: "Queued…",
-        };
-        await storage.putFile(doc.id, file);
-        await storage.putDocument(doc);
-        setDocuments((docs) => [...docs, doc]);
-        void processDocument(doc, await file.arrayBuffer());
-      }
-      if (skipped.length) setNotice(`Skipped: ${skipped.join(", ")}`);
-    },
-    [documents, processDocument],
-  );
-
-  const handleLoadSample = useCallback(async () => {
-    try {
-      const res = await fetch(SAMPLE_URL);
-      if (!res.ok) throw new Error();
-      const blob = await res.blob();
-      await handleUpload([new File([blob], SAMPLE_NAME, { type: "application/pdf" })]);
-    } catch {
-      setNotice("Could not load the sample PDF.");
-    }
-  }, [handleUpload]);
-
-  const handleRemove = useCallback(async (id: string) => {
-    await storage.deleteDocument(id);
-    setDocuments((docs) => docs.filter((d) => d.id !== id));
-    setChunks((all) => all.filter((c) => c.documentId !== id));
-  }, []);
-
-  // ---- startup: restore from IndexedDB, re-index if the embedding model changed ----
-
+  // Keep the newest message in view while it streams (jump instantly on first load).
+  const scrolledOnce = useRef(false);
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const [saved, h] = await Promise.all([storage.loadAll(), fetchHealth()]);
-      if (cancelled) return;
-      setHealth(h);
-      if (!h) setNotice("The API is not reachable. Is the server running?");
-      else if (!h.hasGeminiKey) setNotice("The server has no GEMINI_API_KEY configured, see the README.");
-      setDocuments(saved.documents);
-      setChunks(saved.chunks);
-      setMessages(saved.messages.map((m) => (m.status === "done" || m.status === "error" ? m : { ...m, status: "error" })));
+    const el = scrollRef.current;
+    if (!el || !messages.length) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: scrolledOnce.current ? "smooth" : "auto" });
+    scrolledOnce.current = true;
+  }, [messages.length, lastContent]);
 
-      // Documents whose processing was interrupted, or whose embeddings came from a
-      // different model than the server now uses, are re-indexed from the stored PDF.
-      for (const doc of saved.documents) {
-        const docChunks = saved.chunks.filter((c) => c.documentId === doc.id);
-        const stale = h && docChunks.some((c) => c.embeddingModel !== h.embedModel);
-        const interrupted = doc.status === "processing";
-        if (!stale && !interrupted) continue;
-        const blob = await storage.getFile(doc.id);
-        if (blob) void processDocument(doc, await blob.arrayBuffer());
-        else setDocuments((docs) => docs.map((d) => (d.id === doc.id ? { ...d, status: "error", statusText: "File missing, please re-upload." } : d)));
+  // Press "/" anywhere to jump to the input.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        composerRef.current?.focus();
       }
-    })();
-    return () => {
-      cancelled = true;
+      if (e.key === "Escape") {
+        setSourcesOpen(false);
+        setMenuOpen(false);
+      }
     };
-  }, [processDocument]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-  // ---- asking ----------------------------------------------------------------
-
-  const readyChunks = useMemo(() => {
-    const ready = new Set(documents.filter((d) => d.status === "ready").map((d) => d.id));
-    return chunks.filter((c) => ready.has(c.documentId));
-  }, [documents, chunks]);
+  // Drop PDFs anywhere on the page.
+  const onDragEnter = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes("Files")) return;
+    dragDepth.current++;
+    setDragging(true);
+  };
+  const onDragLeave = () => {
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
+    if (!dragDepth.current) setDragging(false);
+  };
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    dragDepth.current = 0;
+    setDragging(false);
+    if (e.dataTransfer.files.length) void library.upload(Array.from(e.dataTransfer.files));
+  };
 
   const handleSend = useCallback(
-    async (question: string) => {
-      if (isBusy) return;
-      const history = toHistory(messages);
-      const userMsg: ChatMessage = { id: newId(), role: "user", content: question, createdAt: Date.now(), status: "done" };
-      const botMsg: ChatMessage = {
-        id: newId(),
-        role: "assistant",
-        content: "",
-        createdAt: Date.now() + 1,
-        status: "thinking",
-        stage: "rewriting",
-      };
-      setMessages((m) => [...m, userMsg, botMsg]);
-      void storage.putMessage(userMsg);
-      setIsBusy(true);
-
-      let searchInfo: ChatMessage["trace"] = {};
-      try {
-        const result = await askQuestion(question, history, readyChunks, {
-          onStage: (stage) => updateMessage(botMsg.id, { stage }),
-          onRetrieved: ({ sources }, info) => {
-            searchInfo = info;
-            updateMessage(botMsg.id, { sources, trace: info });
-            setSelection({ messageId: botMsg.id, n: null });
-          },
-          onText: (content) => updateMessage(botMsg.id, { content, status: "streaming" }),
-        });
-        // Persist only the finished answer (never every streamed token).
-        updateMessage(
-          botMsg.id,
-          {
-            content: result.text,
-            status: "done",
-            stage: undefined,
-            sources: result.sources,
-            trace: { ...searchInfo, model: result.model, retrievalMs: result.retrievalMs, totalMs: result.totalMs },
-          },
-          true,
-        );
-      } catch (err) {
-        updateMessage(botMsg.id, { content: errorText(err), status: "error", stage: undefined }, true);
-      } finally {
-        setIsBusy(false);
-      }
+    (q: string) => {
+      setSelection(null);
+      void chat.send(q);
     },
-    [isBusy, messages, readyChunks, updateMessage],
+    [chat],
   );
 
   const handleCite = useCallback((messageId: string, n?: number) => {
     setSelection({ messageId, n: n ?? null });
-    setMobileSourcesOpen(true);
-  }, []);
-
-  const handleClearChat = useCallback(async () => {
-    await storage.clearMessages();
-    setMessages([]);
-    setSelection(null);
+    setSourcesOpen(true);
   }, []);
 
   const handleClearAll = useCallback(async () => {
     if (!window.confirm("Remove all documents and the chat history from this browser?")) return;
-    await storage.clearAll();
-    setDocuments([]);
-    setChunks([]);
-    setMessages([]);
+    await chat.clear();
+    await library.clear();
     setSelection(null);
-    setNotice(null);
-  }, []);
+  }, [chat, library]);
 
-  // ---- derived view state --------------------------------------------------------
-
-  const selectedMessage =
+  // The answer whose sources are shown: the selected one, else the latest with sources.
+  const selected =
     messages.find((m) => m.id === selection?.messageId) ??
     [...messages].reverse().find((m) => m.role === "assistant" && m.sources?.length);
-  const selectedSources = selectedMessage?.sources ?? [];
-  const focused = selection?.messageId === selectedMessage?.id ? (selection?.n ?? null) : null;
-  const canAsk = readyChunks.length > 0;
-  const suggestions = documents.some((d) => d.name === SAMPLE_NAME) ? SAMPLE_QUESTIONS : GENERIC_QUESTIONS;
+  const selectedIndex = selected ? messages.indexOf(selected) : -1;
+  const selectedQuestion = selectedIndex > 0 ? messages[selectedIndex - 1]?.content : undefined;
+  const focused = selection && selection.messageId === selected?.id ? selection.n : null;
+  const lastAssistantId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
+
+  const enabledDocs = library.documents.filter((d) => d.status === "ready" && d.enabled !== false).length;
+  const readyDocs = library.documents.filter((d) => d.status === "ready").length;
+  const suggestions = library.documents.some((d) => d.name === SAMPLE_NAME) ? SAMPLE_QUESTIONS : GENERIC_QUESTIONS;
+
+  const sidebar = (onClose?: () => void) => (
+    <Sidebar
+      documents={library.documents}
+      health={library.health}
+      onUpload={library.upload}
+      onRemove={library.remove}
+      onToggle={library.toggle}
+      onRetry={library.retry}
+      onClearAll={handleClearAll}
+      onClose={onClose}
+    />
+  );
 
   return (
-    <div className="flex h-full flex-col md:flex-row">
-      <Sidebar
-        documents={documents}
-        health={health}
-        isIngesting={isIngesting}
-        notice={notice}
-        onUpload={handleUpload}
-        onLoadSample={handleLoadSample}
-        onRemove={handleRemove}
-        onClearChat={handleClearChat}
-        onClearAll={handleClearAll}
-        hasMessages={messages.length > 0}
-      />
-
-      <main className="flex min-h-0 min-w-0 flex-1 bg-slate-950/40">
-        <ChatPanel
-          messages={messages}
-          isBusy={isBusy}
-          canAsk={canAsk}
-          suggestions={suggestions}
-          selectedMessageId={selectedMessage?.id ?? null}
-          onSend={handleSend}
-          onCite={handleCite}
-        />
-      </main>
-
-      <div className="hidden w-96 shrink-0 border-l border-slate-800 xl:block">
-        <SourcePanel
-          sources={selectedSources}
-          focused={focused}
-          onFocus={(n) => selectedMessage && setSelection({ messageId: selectedMessage.id, n })}
-        />
-      </div>
-
-      {mobileSourcesOpen && selectedSources.length > 0 && (
-        <div className="fixed inset-0 z-40 flex justify-end bg-black/60 xl:hidden" onClick={() => setMobileSourcesOpen(false)}>
-          <div className="h-full w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-            <SourcePanel
-              sources={selectedSources}
-              focused={focused}
-              onFocus={(n) => selectedMessage && setSelection({ messageId: selectedMessage.id, n })}
-              onClose={() => setMobileSourcesOpen(false)}
-            />
+    <div
+      className="flex h-full overflow-hidden bg-canvas text-ink"
+      onDragEnter={onDragEnter}
+      onDragLeave={onDragLeave}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={onDrop}
+    >
+      {/* Library: fixed on desktop, drawer on mobile */}
+      {isDesktop && <div className="shrink-0">{sidebar()}</div>}
+      {!isDesktop && menuOpen && (
+        <div className="fixed inset-0 z-40 flex bg-black/40 backdrop-blur-[2px]" onClick={() => setMenuOpen(false)}>
+          <div className="h-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            {sidebar(() => setMenuOpen(false))}
           </div>
         </div>
       )}
+
+      {/* Chat */}
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas/80 px-3 backdrop-blur sm:px-4">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open library"
+            className="rounded-lg p-2 text-muted hover:bg-raised hover:text-ink lg:hidden"
+          >
+            <MenuIcon className="h-5 w-5" />
+          </button>
+          <div className="min-w-0 flex-1">
+            {readyDocs > 0 ? (
+              <p className="truncate text-sm">
+                <span className="font-medium">Searching {enabledDocs === readyDocs ? "all" : enabledDocs} of {readyDocs}</span>{" "}
+                <span className="text-muted">document{readyDocs === 1 ? "" : "s"}</span>
+              </p>
+            ) : (
+              <p className="truncate text-sm font-medium lg:hidden">ScholarRAG</p>
+            )}
+          </div>
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                void chat.clear();
+                setSelection(null);
+              }}
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted hover:bg-raised hover:text-ink"
+            >
+              <PlusIcon className="h-4 w-4" />
+              <span className="max-sm:hidden">New chat</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+            className="rounded-lg p-2 text-muted hover:bg-raised hover:text-ink"
+          >
+            {theme === "dark" ? <SunIcon className="h-[18px] w-[18px]" /> : <MoonIcon className="h-[18px] w-[18px]" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSourcesOpen((o) => !o)}
+            aria-label="Toggle sources panel"
+            title="Sources"
+            className={`rounded-lg p-2 hover:bg-raised hover:text-ink ${sourcesOpen ? "text-accent-ink" : "text-muted"}`}
+          >
+            <PanelRightIcon className="h-[18px] w-[18px]" />
+          </button>
+        </header>
+
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+          {messages.length === 0 ? (
+            <Welcome
+              hasDocuments={hasDocuments}
+              isProcessing={library.isProcessing && !canAsk}
+              documentCount={enabledDocs}
+              suggestions={suggestions}
+              onUpload={library.upload}
+              onLoadSample={library.loadSample}
+              onAsk={handleSend}
+            />
+          ) : (
+            <div className="mx-auto flex max-w-3xl flex-col gap-7 px-4 py-8">
+              {messages.map((m) => (
+                <MessageBubble
+                  key={m.id}
+                  message={m}
+                  isSelected={sourcesOpen && m.id === selected?.id}
+                  canRetry={!chat.isBusy && m.id === lastAssistantId && (m.status === "error" || m.status === "done")}
+                  onCite={handleCite}
+                  onRetry={chat.retry}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {(hasDocuments || messages.length > 0) && (
+          <div className="shrink-0 px-3 pt-2 pb-3 sm:px-4">
+            <Composer
+              ref={composerRef}
+              canAsk={canAsk}
+              isBusy={chat.isBusy}
+              placeholder={
+                canAsk
+                  ? "Ask anything about your documents…"
+                  : library.isProcessing
+                    ? "Indexing your documents…"
+                    : "Turn on at least one document to ask questions"
+              }
+              onSend={handleSend}
+              onStop={chat.stop}
+              onUpload={library.upload}
+            />
+          </div>
+        )}
+      </main>
+
+      {/* Sources: side panel on wide screens, drawer otherwise */}
+      {sourcesOpen &&
+        (() => {
+          const panel = (
+            <SourcePanel
+              sources={selected?.sources ?? []}
+              focused={focused}
+              query={selectedQuestion}
+              onFocus={(n) => selected && setSelection({ messageId: selected.id, n })}
+              onClose={() => setSourcesOpen(false)}
+            />
+          );
+          return isWide ? (
+            <div className="w-[400px] shrink-0 border-l border-line">{panel}</div>
+          ) : (
+            <div className="fixed inset-0 z-40 flex justify-end bg-black/40 backdrop-blur-[2px]" onClick={() => setSourcesOpen(false)}>
+              <div className="animate-fade-up h-full w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                {panel}
+              </div>
+            </div>
+          );
+        })()}
+
+      {/* Drop zone overlay */}
+      {dragging && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-accent/10 p-6 backdrop-blur-sm">
+          <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-accent bg-surface/90 px-12 py-10 shadow-2xl">
+            <UploadIcon className="h-8 w-8 text-accent" />
+            <p className="mt-3 text-lg font-semibold">Drop PDFs to add them</p>
+            <p className="text-sm text-muted">They are processed in your browser</p>
+          </div>
+        </div>
+      )}
+
+      {/* Toasts */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4">
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            className="animate-fade-up pointer-events-auto flex max-w-md items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm shadow-xl"
+          >
+            <span className="flex-1">{t.text}</span>
+            <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss" className="text-faint hover:text-ink">
+              <XIcon className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

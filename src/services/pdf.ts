@@ -27,8 +27,12 @@ export const readPdfPages = async (
   }
 };
 
-/** Renders one page of a stored PDF into a canvas, scaled to the given CSS width. */
-export const renderPdfPage = async (blob: Blob, pageNumber: number, canvas: HTMLCanvasElement, cssWidth: number) => {
+/**
+ * Renders one page of a stored PDF into a NEW canvas, scaled to the given CSS width.
+ * (pdf.js refuses concurrent renders into the same canvas, so each call gets its own.)
+ */
+export const renderPdfPage = async (blob: Blob, pageNumber: number, cssWidth: number): Promise<HTMLCanvasElement> => {
+  const canvas = document.createElement("canvas");
   const { pdf, close } = await open(await blob.arrayBuffer());
   try {
     const page = await pdf.getPage(pageNumber);
@@ -40,6 +44,7 @@ export const renderPdfPage = async (blob: Blob, pageNumber: number, canvas: HTML
     canvas.style.width = `${cssWidth}px`;
     canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
     await page.render({ canvas, viewport }).promise;
+    return canvas;
   } finally {
     await close();
   }

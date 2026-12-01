@@ -79,7 +79,13 @@ export const embed = async (
     titles,
     onProgress,
     onRetry,
-  }: { titles?: string[]; onProgress?: (done: number, total: number) => void; onRetry?: (info: RetryInfo) => void } = {},
+    signal,
+  }: {
+    titles?: string[];
+    onProgress?: (done: number, total: number) => void;
+    onRetry?: (info: RetryInfo) => void;
+    signal?: AbortSignal;
+  } = {},
 ): Promise<{ model: string; vectors: number[][] }> => {
   const vectors: number[][] = [];
   let model = "";
@@ -87,7 +93,7 @@ export const embed = async (
     const res = await postWithRetry(
       "/api/embed",
       { kind, texts: texts.slice(i, i + EMBED_BATCH_SIZE), titles: titles?.slice(i, i + EMBED_BATCH_SIZE) },
-      { onRetry },
+      { onRetry, signal },
     );
     const data = (await res.json()) as EmbedResponse;
     model = data.model;
@@ -97,8 +103,12 @@ export const embed = async (
   return { model, vectors };
 };
 
-export const rewriteQuestion = async (question: string, history: HistoryTurn[]): Promise<RewriteResponse> => {
-  const res = await postWithRetry("/api/rewrite", { question, history }, { retries: 2 });
+export const rewriteQuestion = async (
+  question: string,
+  history: HistoryTurn[],
+  signal?: AbortSignal,
+): Promise<RewriteResponse> => {
+  const res = await postWithRetry("/api/rewrite", { question, history }, { retries: 2, signal });
   return (await res.json()) as RewriteResponse;
 };
 

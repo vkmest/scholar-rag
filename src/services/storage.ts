@@ -28,16 +28,16 @@ const db = () =>
   }));
 
 export const storage = {
-  async loadAll() {
+  async loadLibrary() {
     const d = await db();
-    const [documents, chunks, messages] = await Promise.all([
-      d.getAll("documents"),
-      d.getAll("chunks"),
-      d.getAllFromIndex("messages", "byCreatedAt"),
-    ]);
+    const [documents, chunks] = await Promise.all([d.getAll("documents"), d.getAll("chunks")]);
     documents.sort((a, b) => a.addedAt - b.addedAt);
     chunks.sort((a, b) => (a.documentId === b.documentId ? a.index - b.index : a.documentId < b.documentId ? -1 : 1));
-    return { documents, chunks, messages };
+    return { documents, chunks };
+  },
+
+  async loadMessages() {
+    return (await db()).getAllFromIndex("messages", "byCreatedAt");
   },
 
   async putDocument(doc: DocumentMeta) {
@@ -73,6 +73,10 @@ export const storage = {
 
   async putMessage(message: ChatMessage) {
     await (await db()).put("messages", message);
+  },
+
+  async deleteMessage(id: string) {
+    await (await db()).delete("messages", id);
   },
 
   async clearMessages() {
