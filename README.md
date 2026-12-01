@@ -120,6 +120,7 @@ Open http://localhost:5173 and keep the terminal open while you use the app (`Ct
 | `EMBEDDING_PROVIDER` | `browser` | `browser` (on-device, free) or `gemini` |
 | `LOCAL_EMBED_MODEL` | `Xenova/bge-small-en-v1.5` | Or `Xenova/multilingual-e5-small` for non-English documents |
 | `DEEPSEEK_MODEL` | `deepseek-flash` | `npm run check:api` lists the models your key can use |
+| `DEEPSEEK_THINKING` | `false` | Let DeepSeek reason before answering. Slower, and the hidden reasoning uses up output tokens |
 | `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` | |
 | `GEMINI_EMBED_MODEL` / `GEMINI_EMBED_DIMS` / `GEMINI_EMBED_RPM` | `gemini-embedding-2` / `768` / `100` | Gemini embedding backend; the app paces itself to the per-minute quota |
 | `RATE_LIMIT_PER_MINUTE` | `40` | Per-IP request limit of the API |

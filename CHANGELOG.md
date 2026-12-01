@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.1 (December 2026)
+
+- Fix: answers to harder questions could stop after a few words. DeepSeek's current models
+  "think" by default, and the hidden reasoning used up the whole output-token budget.
+  Thinking is now off for answers and query rewriting (`DEEPSEEK_THINKING=true` turns it back on).
+  The answer also says so if it ever hits the length limit, instead of stopping silently.
+- Answers drawing on several PDFs show it on the sources button ("6 sources · 2 PDFs").
+- The API also runs in `npm start` (optimized build), and Vercel deployment config was removed:
+  the app is meant to run locally.
+
 ## 2.1.0 (December 2026)
 
 **On-device embeddings**

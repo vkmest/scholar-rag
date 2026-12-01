@@ -1,6 +1,6 @@
 {
   "name": "scholar-rag",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "description": "Chat with your academic PDFs: hybrid-search RAG (vectors + BM25 + RRF) with page-level citations and on-device embeddings.",
   "author": "Vittorio Vicević",

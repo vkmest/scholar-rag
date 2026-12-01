@@ -39,6 +39,18 @@ const toOpenAiMessages = (req: ChatRequest): OpenAI.Chat.ChatCompletionMessagePa
   { role: "user", content: req.user },
 ];
 
+/**
+ * DeepSeek's current models "think" before answering by default, and that hidden
+ * reasoning counts against max_tokens: a hard question could use the whole budget
+ * on reasoning and return an empty or cut-off answer. For grounded RAG answers the
+ * reasoning adds latency and cost without helping, so it is off unless
+ * DEEPSEEK_THINKING=true. (The SDK forwards this extra body field as-is.)
+ */
+const deepseekThinking = () =>
+  config.deepseekThinking ? {} : ({ thinking: { type: "disabled" } } as Record<string, unknown>);
+
+const LENGTH_NOTICE = "\n\n_(The answer reached the length limit and was cut off. Try a narrower question.)_";
+
 /** Streams the model's answer as plain text deltas. */
 export async function* streamChat(req: ChatRequest): AsyncGenerator<string> {
   if (config.chatProvider === "deepseek") {
@@ -46,12 +58,14 @@ export async function* streamChat(req: ChatRequest): AsyncGenerator<string> {
       model: config.deepseekModel,
       messages: toOpenAiMessages(req),
       temperature: req.temperature ?? 0.2,
-      max_tokens: req.maxTokens ?? 1500,
+      max_tokens: req.maxTokens ?? (config.deepseekThinking ? 6000 : 2000),
       stream: true,
+      ...deepseekThinking(),
     });
     for await (const chunk of stream) {
       const delta = chunk.choices[0]?.delta?.content;
       if (delta) yield delta;
+      if (chunk.choices[0]?.finish_reason === "length") yield LENGTH_NOTICE;
     }
     return;
   }
@@ -62,12 +76,13 @@ export async function* streamChat(req: ChatRequest): AsyncGenerator<string> {
     config: {
       systemInstruction: req.system,
       temperature: req.temperature ?? 0.2,
-      maxOutputTokens: req.maxTokens ?? 1500,
+      maxOutputTokens: req.maxTokens ?? 2000,
     },
   });
   for await (const chunk of stream) {
     const text = chunk.text;
     if (text) yield text;
+    if (chunk.candidates?.[0]?.finishReason === "MAX_TOKENS") yield LENGTH_NOTICE;
   }
 }
 
@@ -82,6 +97,7 @@ export const completeJson = async <T>(req: ChatRequest): Promise<T> => {
       temperature: req.temperature ?? 0,
       max_tokens: req.maxTokens ?? 800,
       response_format: { type: "json_object" },
+      ...deepseekThinking(),
     });
     raw = res.choices[0]?.message?.content ?? "";
   } else {

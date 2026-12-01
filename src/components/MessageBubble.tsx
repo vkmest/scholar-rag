@@ -6,7 +6,7 @@ import remarkMath from "remark-math";
 import { CITE_HREF_PREFIX, linkCitations } from "../rag/citations";
 import { normalizeMath } from "../rag/markdown";
 import type { ChatMessage } from "../types";
-import { BookIcon, CheckIcon, CopyIcon, RefreshIcon, Spinner } from "./icons";
+import { BookIcon, CheckIcon, CopyIcon, FileIcon, RefreshIcon, Spinner } from "./icons";
 
 interface Props {
   message: ChatMessage;
@@ -132,21 +132,17 @@ function MessageBubble({ message, isSelected, canRetry, onCite, onRetry }: Props
               <button
                 type="button"
                 onClick={() => onCite(message.id)}
+                title={[...new Set(sources.map((s) => s.documentName))].join("\n")}
                 className={`mr-1 flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs transition ${
                   isSelected ? "border-accent/40 bg-accent-soft text-accent-ink" : "border-line text-muted hover:text-ink"
                 }`}
               >
-                <span className="flex -space-x-1">
-                  {[...new Set(sources.map((s) => s.page))].slice(0, 3).map((p) => (
-                    <span
-                      key={p}
-                      className="flex h-4 min-w-4 items-center justify-center rounded border border-surface bg-raised px-0.5 font-mono text-[9px] text-muted"
-                    >
-                      {p}
-                    </span>
-                  ))}
-                </span>
+                <FileIcon className="h-3.5 w-3.5" />
                 {sources.length} sources
+                {(() => {
+                  const docs = new Set(sources.map((s) => s.documentName)).size;
+                  return docs > 1 ? ` · ${docs} PDFs` : ` · ${sources[0]!.documentName.replace(/\.pdf$/i, "")}`;
+                })()}
               </button>
             )}
             {done && (

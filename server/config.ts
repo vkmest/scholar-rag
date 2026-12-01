@@ -41,6 +41,10 @@ export const config = {
   get deepseekModel() {
     return env("DEEPSEEK_MODEL") ?? "deepseek-flash";
   },
+  /** Let DeepSeek reason before answering (slower, more tokens). Off by default. */
+  get deepseekThinking() {
+    return env("DEEPSEEK_THINKING")?.toLowerCase() === "true";
+  },
   get deepseekBaseUrl() {
     return env("DEEPSEEK_BASE_URL") ?? "https://api.deepseek.com";
   },
