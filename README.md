@@ -111,6 +111,7 @@ The dev server also serves the `/api/*` functions, so the Vercel CLI is not need
 | `GEMINI_EMBED_MODEL` / `GEMINI_EMBED_DIMS` | `gemini-embedding-2` / `768` | |
 | `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` | |
 | `DEEPSEEK_MODEL` | `deepseek-flash` | `npm run check:api` lists the models your key can use |
+| `GEMINI_EMBED_RPM` | `100` | Embedding quota per minute (Gemini free tier: 100 texts). The app paces itself to it. |
 | `RATE_LIMIT_PER_MINUTE` | `40` | Per-IP limit for the public demo |
 
 ## Deploying to Vercel

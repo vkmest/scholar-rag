@@ -22,7 +22,8 @@ import { parseArgs } from "node:util";
 import { config } from "../server/config";
 import { embedTexts } from "../server/gemini";
 import { answerStream, rewriteQuery } from "../server/handlers";
-import { upstreamStatus } from "../server/http";
+import { parseRateLimit, upstreamStatus } from "../server/http";
+import { RatePacer } from "../src/services/ratePacer";
 import { chunkDocument } from "../src/rag/chunker";
 import { dot, l2normalize, retrieve, type RetrievalMode } from "../src/rag/retrieval";
 import type { EmbeddedChunk, Source } from "../src/types";
@@ -50,18 +51,36 @@ const K = Number(args.k);
 const MODES: RetrievalMode[] = ["vector", "keyword", "hybrid"];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Retries a call on provider rate limits (free tiers have low per-minute quotas). */
+/** Retries a call on provider rate limits, waiting as long as the provider asks. */
 const withRetry = async <T>(fn: () => Promise<T>, label: string): Promise<T> => {
   for (let attempt = 0; ; attempt++) {
     try {
       return await fn();
     } catch (err) {
-      if (upstreamStatus(err) !== 429 || attempt >= 5) throw err;
-      const wait = 10_000 * 2 ** attempt;
-      console.log(`    rate limited (${label}), waiting ${wait / 1000}s…`);
-      await sleep(wait);
+      if (upstreamStatus(err) !== 429 || attempt >= 6) throw err;
+      const { retryAfterSeconds, daily } = parseRateLimit(err);
+      if (daily) throw err;
+      console.log(`    rate limited (${label}), waiting ${retryAfterSeconds}s…`);
+      await sleep(retryAfterSeconds * 1000 + 1000);
     }
   }
+};
+
+/** Gemini counts each embedded text as a request (free tier: 100/min), so embed in paced batches. */
+const pacer = new RatePacer(Math.floor(config.embedRequestsPerMinute * 0.9));
+const pacedEmbed = async (texts: string[], kind: "document" | "query", titles?: string[]) => {
+  const out: number[][] = [];
+  for (let i = 0; i < texts.length; i += 20) {
+    const batch = texts.slice(i, i + 20);
+    const wait = pacer.waitTime(batch.length);
+    if (wait > 0) {
+      if (texts.length > 20) console.log(`    pacing for the embedding quota: ${Math.ceil(wait / 1000)}s (${i}/${texts.length})`);
+      await sleep(wait);
+    }
+    pacer.record(batch.length);
+    out.push(...(await withRetry(() => embedTexts(batch, kind, titles?.slice(i, i + 20)), "embed")));
+  }
+  return out;
 };
 
 // ---- page reference helpers --------------------------------------------------
@@ -108,7 +127,7 @@ const indexDocument = async (file: string): Promise<EmbeddedChunk[]> => {
   } else {
     console.log(`  ${name}: ${pages.length} pages, ${chunks.length} chunks, embedding…`);
     const title = name.replace(/\.pdf$/i, "");
-    vectors = await withRetry(() => embedTexts(chunks.map((c) => c.text), "document", chunks.map(() => title)), "embed");
+    vectors = await pacedEmbed(chunks.map((c) => c.text), "document", chunks.map(() => title));
     await mkdir(CACHE_DIR, { recursive: true });
     await writeFile(cacheFile, JSON.stringify(vectors));
   }
@@ -159,7 +178,7 @@ for (const item of benchmark) {
   const { searchQueries } = args["no-rewrite"]
     ? { searchQueries: [item.question] }
     : await withRetry(() => rewriteQuery(item.question, []), "rewrite");
-  const queryVectors = (await withRetry(() => embedTexts(searchQueries, "query"), "embed")).map(l2normalize);
+  const queryVectors = (await pacedEmbed(searchQueries, "query")).map(l2normalize);
 
   const metrics = {} as Row["metrics"];
   let hybridSources: Source[] = [];
@@ -191,7 +210,7 @@ for (const item of benchmark) {
     }, "answer");
     row.generationMs = performance.now() - t1;
     row.answer = answer;
-    const [a, b] = await withRetry(() => embedTexts([answer, item.answer], "query"), "embed");
+    const [a, b] = await pacedEmbed([answer, item.answer], "query");
     row.answerSimilarity = dot(l2normalize(a!), l2normalize(b!));
   }
 

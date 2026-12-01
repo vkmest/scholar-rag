@@ -8,7 +8,7 @@
 import { chunkDocument } from "../rag/chunker";
 import { l2normalize, retrieve, type RetrievalResult } from "../rag/retrieval";
 import type { ChatMessage, DocumentMeta, EmbeddedChunk, HistoryTurn } from "../types";
-import { embed, rewriteQuestion, streamAnswer, type RetryInfo } from "./api";
+import { embed, embedRatePerMinute, rewriteQuestion, streamAnswer } from "./api";
 import { readPdfPages } from "./pdf";
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -38,14 +38,22 @@ export const ingestPdf = async (
     throw new Error("No selectable text found. Scanned PDFs need OCR first.");
   }
 
-  const onRetry = ({ waitMs }: RetryInfo) => onStatus(`Rate limited, retrying in ${Math.round(waitMs / 1000)}s…`, 0.2);
   const { model, vectors } = await embed(
     "document",
     chunks.map((c) => c.text),
     {
       titles: chunks.map(() => titleOf(doc.name)),
-      onProgress: (done, total) => onStatus(`Embedding ${done} of ${total} chunks…`, 0.2 + 0.8 * (done / total)),
-      onRetry,
+      onProgress: ({ done, total, waitingMs }) => {
+        const progress = 0.2 + 0.8 * (done / total);
+        if (waitingMs) {
+          onStatus(`${done} of ${total} chunks · free-tier pause, resuming in ${Math.ceil(waitingMs / 1000)}s`, progress);
+          return;
+        }
+        // Time left is bounded by the per-minute embedding quota.
+        const minutesLeft = (total - done) / embedRatePerMinute();
+        const eta = minutesLeft > 1 ? ` · about ${Math.ceil(minutesLeft)} min left` : "";
+        onStatus(`Embedding ${done} of ${total} chunks${eta}`, progress);
+      },
     },
   );
 

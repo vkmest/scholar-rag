@@ -10,3 +10,4 @@ dist/
 .vscode/
 evaluation/.cache/
 __pycache__/
+public/_tmp/

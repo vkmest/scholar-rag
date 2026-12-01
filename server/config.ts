@@ -33,6 +33,13 @@ export const config = {
   get deepseekBaseUrl() {
     return env("DEEPSEEK_BASE_URL") ?? "https://api.deepseek.com";
   },
+  /**
+   * Gemini counts every embedded text as one request. The free tier allows 100
+   * per minute per project; raise this if your project has billing enabled.
+   */
+  get embedRequestsPerMinute() {
+    return Number(env("GEMINI_EMBED_RPM") ?? 100);
+  },
   get rateLimitPerMinute() {
     return Number(env("RATE_LIMIT_PER_MINUTE") ?? 40);
   },

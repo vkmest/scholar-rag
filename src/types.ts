@@ -132,4 +132,6 @@ export interface HealthResponse {
   chatModel: string;
   hasGeminiKey: boolean;
   hasDeepseekKey: boolean;
+  /** How many texts per minute the embedding API accepts (Gemini free tier: 100). */
+  embedRequestsPerMinute: number;
 }

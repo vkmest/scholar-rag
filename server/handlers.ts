@@ -45,10 +45,10 @@ const sanitizeHistory = (value: unknown): HistoryTurn[] =>
 
 export const rewriteQuery = async (question: string, history: HistoryTurn[]): Promise<RewriteResponse> => {
   try {
-    const parsed = await completeJson<Partial<RewriteResponse>>({
-      system: REWRITE_SYSTEM,
-      user: rewriteUserPrompt(question, history),
-    });
+    const ask = () =>
+      completeJson<Partial<RewriteResponse>>({ system: REWRITE_SYSTEM, user: rewriteUserPrompt(question, history) });
+    // One retry: models occasionally emit malformed JSON.
+    const parsed = await ask().catch(ask);
     const standaloneQuestion =
       typeof parsed.standaloneQuestion === "string" && parsed.standaloneQuestion.trim()
         ? parsed.standaloneQuestion.trim()
@@ -157,6 +157,7 @@ export const handleHealth = async () => {
     chatModel: config.chatModel,
     hasGeminiKey: !!config.geminiApiKey,
     hasDeepseekKey: !!config.deepseekApiKey,
+    embedRequestsPerMinute: config.embedRequestsPerMinute,
   };
   return json(res);
 };

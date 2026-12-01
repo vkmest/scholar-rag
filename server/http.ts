@@ -5,24 +5,52 @@ export class HttpError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message);
   }
 }
 
-export const json = (data: unknown, status = 200) =>
+export const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
   });
+
+/**
+ * Reads Google's quota details from a 429 error: which quota was hit and how
+ * long to wait ("retryDelay": "42s"). Falls back to 60s if not present.
+ */
+export const parseRateLimit = (err: unknown) => {
+  const message = err instanceof Error ? err.message : String(err);
+  const delay = message.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/);
+  const quotaId = message.match(/"quotaId":\s*"([^"]+)"/)?.[1] ?? "";
+  return {
+    retryAfterSeconds: delay ? Math.ceil(Number(delay[1])) : 60,
+    quotaId,
+    daily: /PerDay/i.test(quotaId),
+  };
+};
 
 /** Turns any thrown value into a JSON error response with a sensible status. */
 export const errorResponse = (err: unknown) => {
-  if (err instanceof HttpError) return json({ error: err.message }, err.status);
+  if (err instanceof HttpError) {
+    const headers: Record<string, string> = err.retryAfterSeconds ? { "Retry-After": String(err.retryAfterSeconds) } : {};
+    return json({ error: err.message, retryAfter: err.retryAfterSeconds }, err.status, headers);
+  }
 
   const status = upstreamStatus(err);
   if (status === 429) {
-    return json({ error: "The AI provider's rate limit was reached. Please wait a minute and try again." }, 429);
+    const { retryAfterSeconds, quotaId, daily } = parseRateLimit(err);
+    console.warn(`[api] upstream rate limit: ${quotaId || "unknown quota"}, retry in ${retryAfterSeconds}s`);
+    if (daily) {
+      return json({ error: "The AI provider's daily free quota is used up. Please try again tomorrow.", daily: true }, 429);
+    }
+    return json(
+      { error: "The AI provider's per-minute limit was reached.", retryAfter: retryAfterSeconds },
+      429,
+      { "Retry-After": String(retryAfterSeconds) },
+    );
   }
   if (status === 401 || status === 403) {
     console.error("[api] upstream auth error", err);
@@ -72,7 +100,8 @@ export const enforceRateLimit = (request: Request, cost = 1) => {
   const ip = clientIp(request);
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
   if (recent.length + cost > limit) {
-    throw new HttpError(429, "Too many requests from your connection. Please wait a minute.");
+    const oldest = recent[0] ?? now;
+    throw new HttpError(429, "Too many requests from your connection. Please wait a minute.", Math.ceil((oldest + 60_000 - now) / 1000));
   }
   for (let i = 0; i < cost; i++) recent.push(now);
   hits.set(ip, recent);

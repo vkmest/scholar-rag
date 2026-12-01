@@ -80,7 +80,7 @@ export const completeJson = async <T>(req: ChatRequest): Promise<T> => {
       model: config.deepseekModel,
       messages: toOpenAiMessages(req),
       temperature: req.temperature ?? 0,
-      max_tokens: req.maxTokens ?? 400,
+      max_tokens: req.maxTokens ?? 800,
       response_format: { type: "json_object" },
     });
     raw = res.choices[0]?.message?.content ?? "";
@@ -91,13 +91,25 @@ export const completeJson = async <T>(req: ChatRequest): Promise<T> => {
       config: {
         systemInstruction: req.system,
         temperature: req.temperature ?? 0,
-        maxOutputTokens: req.maxTokens ?? 400,
+        maxOutputTokens: req.maxTokens ?? 800,
         responseMimeType: "application/json",
       },
     });
     raw = res.text ?? "";
   }
 
+  return parseJsonLoose<T>(raw);
+};
+
+/** Parses model output as JSON, tolerating code fences and text around the object. */
+export const parseJsonLoose = <T>(raw: string): T => {
   const cleaned = raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
-  return JSON.parse(cleaned) as T;
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start >= 0 && end > start) return JSON.parse(cleaned.slice(start, end + 1)) as T;
+    throw new Error(`Model did not return valid JSON: ${cleaned.slice(0, 120)}`);
+  }
 };
